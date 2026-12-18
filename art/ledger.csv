@@ -154,3 +154,37 @@ time,name,model,quality,cost_usd,status,refs,prompt
 2026-12-18T16:17:27,final_player_gong_v2_pose1,openai/gpt-image-2.5-sunburst,medium,0.021887,ok,final_player_gong_v2.png,"Redraw EXACTLY this character from the reference image: same face, hair, clothes, colours, instrument, size and framing, same chibi sticker style with dark-brown line art and the thick white die-cut sticker border, TRANSPARENT background outside the sticker border. Keep the figure in the same place in the frame and the same scale. Change ONLY the pose: striking the gong with the mallet, eyes happily closed. No text."
 2026-12-18T16:26:31,logo_vector,recraft/recraft-v4.1-vector,,0.08,ok,logo_wordmark.png,"Vector logo, exactly as in the reference image: the wordmark 'Melobi' in a heavy rounded geometric sans-serif, letters in deep plum #4E2E3D, where the letter 'o' is replaced by a coral #FF8772 music-note character: a round note head with a small smiling face (two white oval eyes and a white smile) and a stem rising to a curly flag. Flat colours only, no gradients, no shadow, no outline, no background, transparent background. Same letter shapes and spacing as the reference."
 2026-12-18T16:27:35,final_logo_sticker,openai/gpt-image-2.5-sunburst,medium,0.021259,ok,logo_wordmark.png,"Reproduce EXACTLY this logo from the reference image: the wordmark 'Melobi' in the same heavy rounded sans-serif letters in deep plum #4E2E3D, with the 'o' replaced by the same coral #FF8772 smiling music-note character (round head, two white oval eyes, small white smile, stem rising to a curly flag). Same letter shapes, spacing and proportions. Add a thick, even white die-cut sticker border around the whole logo (like a sticker), following its outline. TRANSPARENT background outside the white sticker border, and transparent inside the holes of the letters 'e' and 'b'. Flat colours, no shadow, no gradient, no extra text."
+2026-12-18T16:59:29,vi_storyStart,google/gemini-3.8-flash-tts,Leda,0,ok,,Chào bạn nhỏ! Các bạn nhạc công đang cần bạn giúp đấy!
+2026-12-18T16:59:29,vi_storyHelpTrong,google/gemini-3.8-flash-tts,Leda,0,ok,,Giúp bạn đánh trống cơm nhé! Chạm vào bạn ấy nào!
+2026-12-18T16:59:30,vi_storyHelpSao,google/gemini-3.8-flash-tts,Leda,0,ok,,Giúp bạn thổi sáo trúc nhé! Chạm vào bạn ấy nào!
+2026-12-18T16:59:32,vi_lessonStart,google/gemini-3.8-flash-tts,Leda,0,ok,,Chạm vào chỗ sáng lên nhé!
+2026-12-18T16:59:33,vi_storyHelpGong,google/gemini-3.8-flash-tts,Leda,0,ok,,Giúp bạn đánh cồng chiêng nhé! Chạm vào bạn ấy nào!
+2026-12-18T16:59:34,vi_lessonGood,google/gemini-3.8-flash-tts,Leda,0,ok,,Đúng rồi!
+2026-12-18T16:59:35,vi_lessonOops,google/gemini-3.8-flash-tts,Leda,0,ok,,"Ối, thử lại nhé!"
+2026-12-18T16:59:36,vi_lessonInTimeOffer,google/gemini-3.8-flash-tts,Leda,0,ok,,Giỏi lắm! Bây giờ thử chơi theo nhịp nhé?
+2026-12-18T16:59:37,vi_lessonInTimeStart,google/gemini-3.8-flash-tts,Leda,0,ok,,Chạm khi vòng tròn khép lại nhé!
+2026-12-18T16:59:39,vi_storyReplay,google/gemini-3.8-flash-tts,Leda,0,ok,,Cả ban nhạc chơi lại từ đầu nào!
+2026-12-18T16:59:42,vi_storyFreePlay,google/gemini-3.8-flash-tts,Leda,0,ok,,Giờ thì bạn tự chơi nhé! Kéo các bạn lên sân khấu nào!
+2026-12-18T16:59:45,vi_storyWait,google/gemini-3.8-flash-tts,Leda,0,ok,,Bạn ấy xong rồi! Giúp một bạn khác nhé!
+2026-12-18T16:59:48,en_storyStart,google/gemini-3.8-flash-tts,Leda,0,ok,,"Hi there, little friend! The musicians need your help!"
+2026-12-18T17:00:44,vi_storyHelpBau,google/gemini-3.8-flash-tts,Leda,0,ok,,Giúp bạn chơi đàn bầu nhé! Chạm vào bạn ấy nào!
+2026-12-18T17:00:45,vi_storyHelpTrung,google/gemini-3.8-flash-tts,Leda,0,ok,,Giúp bạn chơi đàn t'rưng nhé! Chạm vào bạn ấy nào!
+2026-12-18T17:00:47,en_storyHelpTranh,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's help the đàn tranh player! Touch them!
+2026-12-18T17:00:50,en_storyHelpTrung,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's help the đàn t'rưng player! Touch them!
+2026-12-18T17:00:53,en_storyHelpTrong,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's help the trống cơm player! Touch them!
+2026-12-18T17:00:53,vi_lessonDone,google/gemini-3.8-flash-tts,Leda,0,ok,,Hoàn thành rồi! Bạn ấy lên sân khấu nào!
+2026-12-18T17:00:54,vi_storyConcert,google/gemini-3.8-flash-tts,Leda,0,ok,,Cả sáu bạn đã sẵn sàng! Cùng nghe cả bài hát nào!
+2026-12-18T17:00:56,en_lessonStart,google/gemini-3.8-flash-tts,Leda,0,ok,,Touch the shining spots!
+2026-12-18T17:00:57,en_lessonGood,google/gemini-3.8-flash-tts,Leda,0,ok,,Yes!
+2026-12-18T17:00:59,en_lessonOops,google/gemini-3.8-flash-tts,Leda,0,ok,,"Oops, try again!"
+2026-12-18T17:01:06,en_storyHelpBau,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's help the đàn bầu player! Touch them!
+2026-12-18T17:02:00,vi_storyHelpTranh,google/gemini-3.8-flash-tts,Leda,0,ok,,Giúp bạn chơi đàn tranh nhé! Chạm vào bạn ấy nào!
+2026-12-18T17:02:03,en_storyReplay,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's play the song again from the start!
+2026-12-18T17:02:07,en_storyConcert,google/gemini-3.8-flash-tts,Leda,0,ok,,All six are ready! Let's hear the whole song!
+2026-12-18T17:02:10,en_storyFreePlay,google/gemini-3.8-flash-tts,Leda,0,ok,,Now it's your turn! Drag the friends onto the stage!
+2026-12-18T17:02:16,en_lessonInTimeOffer,google/gemini-3.8-flash-tts,Leda,0,ok,,Well done! Now shall we play it in time?
+2026-12-18T17:02:16,en_lessonInTimeStart,google/gemini-3.8-flash-tts,Leda,0,ok,,Touch when the circle closes!
+2026-12-18T17:02:25,en_lessonDone,google/gemini-3.8-flash-tts,Leda,0,ok,,All done! Up to the stage they go!
+2026-12-18T17:03:19,en_storyHelpSao,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's help the sáo trúc player! Touch them!
+2026-12-18T17:03:26,en_storyHelpGong,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's help the cồng chiêng player! Touch them!
+2026-12-18T17:03:27,en_storyWait,google/gemini-3.8-flash-tts,Leda,0,ok,,They're done! Let's help someone else!

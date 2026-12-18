@@ -37,6 +37,26 @@ class SettingsScreen extends StatelessWidget {
             selected: {s.language},
             onSelectionChanged: (v) => s.setLanguage(v.first),
           ),
+          SizedBox(height: t.spaceLg),
+          // Story: start helping the musicians again from the first one.
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: const Key('story-restart'),
+              icon: const Icon(Icons.replay_rounded),
+              label: Text(l.storyRestart),
+              onPressed: s.storyDoneSet.isEmpty && !s.storyFinished
+                  ? null
+                  : () async {
+                      await s.resetStory();
+                      if (context.mounted) {
+                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                          SnackBar(content: Text(l.storyRestartHint)),
+                        );
+                      }
+                    },
+            ),
+          ),
           SizedBox(height: t.spaceXl),
           const Center(child: AdultGate()),
         ],

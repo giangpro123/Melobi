@@ -9,7 +9,7 @@ Future<SettingsStore> pump(
   WidgetTester tester, [
   Map<String, Object> initial = const {},
 ]) async {
-  SharedPreferences.setMockInitialValues(initial);
+  SharedPreferences.setMockInitialValues({'story.finished': true, ...initial});
   final store = await SettingsStore.load();
   tester.view.physicalSize = const Size(1600, 900);
   tester.view.devicePixelRatio = 2;
@@ -116,7 +116,7 @@ void main() {
   });
 
   testWidgets('adult controls write to the store', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'story.finished': true});
     final store = await SettingsStore.load();
     await store.setPin('4321');
     tester.view.physicalSize = const Size(1600, 900);
@@ -172,7 +172,7 @@ void main() {
   });
 
   test('settings persist across loads; PIN is hashed', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'story.finished': true});
     var s = await SettingsStore.load();
     await s.setLanguage('en');
     await s.setTempo(120);

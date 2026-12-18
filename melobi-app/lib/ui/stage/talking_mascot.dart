@@ -20,7 +20,11 @@ class TalkingMascot extends StatefulWidget {
     required this.height,
     required this.lines,
     required this.name,
+    this.mood = MascotMood.happy,
   });
+
+  /// Melobi's face (story mode reacts with it).
+  final MascotMood mood;
 
   final double height;
 
@@ -106,7 +110,7 @@ class TalkingMascotState extends State<TalkingMascot>
                       child: child,
                     );
                   },
-                  child: ExcludeSemantics(child: MascotFigure(height: h)),
+                  child: ExcludeSemantics(child: MascotFigure(height: h, mood: widget.mood)),
                 ),
               ),
             ),

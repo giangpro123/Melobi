@@ -120,6 +120,76 @@ class AppLocalizationsVi extends AppLocalizations {
   String get regionGong => 'Tây Nguyên';
 
   @override
+  String get storyStart =>
+      'Chào bạn nhỏ! Các bạn nhạc công đang cần bạn giúp đấy!';
+
+  @override
+  String get storyHelpBau => 'Giúp bạn chơi đàn bầu nhé! Chạm vào bạn ấy nào!';
+
+  @override
+  String get storyHelpTranh =>
+      'Giúp bạn chơi đàn tranh nhé! Chạm vào bạn ấy nào!';
+
+  @override
+  String get storyHelpSao => 'Giúp bạn thổi sáo trúc nhé! Chạm vào bạn ấy nào!';
+
+  @override
+  String get storyHelpTrung =>
+      'Giúp bạn chơi đàn t\'rưng nhé! Chạm vào bạn ấy nào!';
+
+  @override
+  String get storyHelpTrong =>
+      'Giúp bạn đánh trống cơm nhé! Chạm vào bạn ấy nào!';
+
+  @override
+  String get storyHelpGong =>
+      'Giúp bạn đánh cồng chiêng nhé! Chạm vào bạn ấy nào!';
+
+  @override
+  String get lessonStart => 'Chạm vào chỗ sáng lên nhé!';
+
+  @override
+  String get lessonGood => 'Đúng rồi!';
+
+  @override
+  String get lessonOops => 'Ối, thử lại nhé!';
+
+  @override
+  String get lessonInTimeOffer => 'Giỏi lắm! Bây giờ thử chơi theo nhịp nhé?';
+
+  @override
+  String get lessonInTimeStart => 'Chạm khi vòng tròn khép lại nhé!';
+
+  @override
+  String get lessonDone => 'Hoàn thành rồi! Bạn ấy lên sân khấu nào!';
+
+  @override
+  String get storyReplay => 'Cả ban nhạc chơi lại từ đầu nào!';
+
+  @override
+  String get storyConcert =>
+      'Cả sáu bạn đã sẵn sàng! Cùng nghe cả bài hát nào!';
+
+  @override
+  String get storyFreePlay =>
+      'Giờ thì bạn tự chơi nhé! Kéo các bạn lên sân khấu nào!';
+
+  @override
+  String get storyWait => 'Bạn ấy xong rồi! Giúp một bạn khác nhé!';
+
+  @override
+  String get lessonPlayInTime => 'Chơi theo nhịp';
+
+  @override
+  String get lessonSkipInTime => 'Lên sân khấu';
+
+  @override
+  String get storyRestart => 'Chơi lại từ đầu';
+
+  @override
+  String get storyRestartHint => 'Các bạn nhạc công lại cần giúp từ đầu';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

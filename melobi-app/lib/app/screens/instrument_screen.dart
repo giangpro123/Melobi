@@ -12,6 +12,10 @@ import '../../ui/character/animated_character.dart';
 import '../../ui/instruments/instrument_surface.dart';
 import '../../ui/print/print_widgets.dart';
 import '../../ui/stage/speech_bubble.dart';
+import '../../core/lesson/lesson.dart';
+import '../../core/lesson/segment.dart';
+import '../story/lesson_hud.dart';
+import '../story/lesson_run.dart';
 import '../adaptive_scaffold.dart';
 import '../backend/backend_controller.dart';
 import '../routes.dart';
@@ -25,8 +29,11 @@ import '../theme/tokens.dart';
 /// player sits in a corner and reacts to every note. The free-scale switch,
 /// the card and the way back are small printed seals along the top.
 class InstrumentScreen extends StatefulWidget {
-  const InstrumentScreen({super.key, required this.id});
+  const InstrumentScreen({super.key, required this.id, this.lesson = false});
   final InstrumentId id;
+
+  /// Guided: Melobi lights the spots of the musician's part (story mode).
+  final bool lesson;
 
   @override
   State<InstrumentScreen> createState() => _InstrumentScreenState();
@@ -52,6 +59,9 @@ class _InstrumentScreenState extends State<InstrumentScreen>
   double _rodOffset = 0; // screen px, for the arrow
 
   double get _now => _clock.elapsedMicroseconds / 1e6;
+
+  /// The guided lesson, in lesson mode.
+  LessonRun? _run;
 
   /// Until when the marks pulse to show where to touch.
   double _helpUntil = 0;
@@ -81,6 +91,7 @@ class _InstrumentScreenState extends State<InstrumentScreen>
   /// After a quiet while with no playing, the player offers help once.
   void _restartIdle() {
     _idle?.cancel();
+    if (widget.lesson) return; // Melobi does the guiding
     if (_offeredHelp) return;
     _idle = Timer(const Duration(seconds: 7), () {
       if (!mounted) return;
@@ -107,6 +118,7 @@ class _InstrumentScreenState extends State<InstrumentScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final backend = BackendScope.maybeOf(context)?.backend;
+    if (widget.lesson && _run == null) _startLesson();
     if (!identical(backend, _listening)) {
       _events?.cancel();
       _listening = backend;
@@ -118,8 +130,31 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     }
   }
 
+  void _startLesson() {
+    final ctl = BackendScope.maybeOf(context);
+    final table = ctl?.local.engine.engine(widget.id).looper.table;
+    final segment = table == null
+        ? null
+        : Segment.fromLoops(widget.id, table, source: LoopSource.a);
+    if (segment == null || segment.isEmpty) return;
+    _run = LessonRun(
+      id: widget.id,
+      segment: segment,
+      backend: ctl?.backend,
+      setBand: (on) {
+        // Round 2 plays along with the musicians already on the stage, and
+        // a click keeps the beat for the first one.
+        ctl?.backend.setMetronome(on);
+        ctl?.setBandPlaying(on);
+      },
+    );
+    _showHint = false;
+    _ticker.start();
+  }
+
   @override
   void dispose() {
+    _run?.dispose();
     _sayTimer?.cancel();
     _idle?.cancel();
     _releaseAll();
@@ -134,7 +169,10 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     final now = _now;
     _hits.removeWhere((h) => now - h.time > 1.2);
     _repaint.value++;
-    if (_hits.isEmpty && _onRod.isEmpty && now > _helpUntil) _ticker.stop();
+    _run?.tick();
+    if (_run == null && _hits.isEmpty && _onRod.isEmpty && now > _helpUntil) {
+      _ticker.stop();
+    }
   }
 
   void _wake() {
@@ -188,7 +226,10 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     final c = _surface.toCanonical(p);
     if (phase == TouchPhase.up) {
       _fingers.remove(e.pointer);
-      backend?.touch(widget.id, TouchPoint(finger, phase, c?.dx ?? 0, c?.dy ?? 0));
+      backend?.touch(
+        widget.id,
+        TouchPoint(finger, phase, c?.dx ?? 0, c?.dy ?? 0),
+      );
       return;
     }
     if (c == null) return;
@@ -262,199 +303,222 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     return LandscapeLock(
       child: Material(
         color: t.paper,
-        child: LayoutBuilder(builder: (context, box) {
-          final insets = MediaQuery.paddingOf(context);
-          final size = box.biggest;
-          final barH = math.max(64.0, size.height * 0.11);
-          // The player gets its own strip at the side of its corner, so the
-          // instrument never covers it and it never covers the instrument.
-          final playerH = size.height * 0.30;
-          final strip = playerH * 0.9;
-          final left = _surface.playerCorner.x < 0;
-          final area = Rect.fromLTRB(
-            insets.left + 8 + (left ? strip : 0),
-            insets.top + barH + 4,
-            size.width - insets.right - 8 - (left ? 0 : strip),
-            size.height - math.max(insets.bottom, 6),
-          );
-          final fit = _Fit(_surface.imageSize, area, size);
-          final playerBox = Rect.fromLTRB(
-            left ? insets.left + 4 : area.right,
-            area.top,
-            left ? area.left : size.width - insets.right - 4,
-            area.bottom,
-          );
-          final playerTop = playerBox.top +
-              (playerBox.height - playerH) * (_surface.playerCorner.y + 1) / 2;
-          return Stack(
-            children: [
-              const Positioned.fill(
-                child: Image(
-                  image: AssetImage('assets/art/stage/pond.webp'),
-                  fit: BoxFit.cover,
-                  alignment: Alignment.bottomCenter,
-                  excludeFromSemantics: true,
-                ),
-              ),
-              // A light cream wash: the instrument, not the pond, is the subject.
-              Positioned.fill(
-                child: ColoredBox(color: t.paper.withValues(alpha: 0.35)),
-              ),
-              // The instrument and its touch surface.
-              Positioned.fromRect(
-                rect: fit.picture,
-                child: Image.asset(
-                  _surface.image,
-                  fit: BoxFit.fill,
-                  excludeFromSemantics: true,
-                ),
-              ),
-              Positioned.fill(
-                child: Semantics(
-                  label: name,
-                  hint: l.hintSwipe,
-                  child: Listener(
-                    key: const Key('play-surface'),
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: (e) => _pointer(e, fit, TouchPhase.down),
-                    onPointerMove: (e) => _pointer(e, fit, TouchPhase.move),
-                    onPointerUp: (e) => _pointer(e, fit, TouchPhase.up),
-                    onPointerCancel: (e) => _pointer(e, fit, TouchPhase.up),
-                    child: CustomPaint(
-                      painter: _FeedbackPainter(
-                        surface: _surface,
-                        fit: fit,
-                        hits: _hits,
-                        now: () => _now,
-                        rodActive: () => _onRod.isNotEmpty,
-                        rodOffset: () => _rodOffset,
-                        helpUntil: () => _helpUntil,
-                        tokens: t,
-                        repaint: _repaint,
-                      ),
-                    ),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final insets = MediaQuery.paddingOf(context);
+            final size = box.biggest;
+            final barH = math.max(64.0, size.height * 0.11);
+            // The player gets its own strip at the side of its corner, so the
+            // instrument never covers it and it never covers the instrument.
+            final playerH = size.height * 0.30;
+            final strip = playerH * 0.9;
+            final left = _surface.playerCorner.x < 0;
+            final area = Rect.fromLTRB(
+              insets.left + 8 + (left ? strip : 0),
+              insets.top + barH + 4,
+              size.width - insets.right - 8 - (left ? 0 : strip),
+              size.height - math.max(insets.bottom, 6),
+            );
+            final fit = _Fit(_surface.imageSize, area, size);
+            final playerBox = Rect.fromLTRB(
+              left ? insets.left + 4 : area.right,
+              area.top,
+              left ? area.left : size.width - insets.right - 4,
+              area.bottom,
+            );
+            final playerTop =
+                playerBox.top +
+                (playerBox.height - playerH) *
+                    (_surface.playerCorner.y + 1) /
+                    2;
+            return Stack(
+              children: [
+                const Positioned.fill(
+                  child: Image(
+                    image: AssetImage('assets/art/stage/pond.webp'),
+                    fit: BoxFit.cover,
+                    alignment: Alignment.bottomCenter,
+                    excludeFromSemantics: true,
                   ),
                 ),
-              ),
-              // Player, in its own strip, in front. Touch it for help.
-              Positioned(
-                left: playerBox.left,
-                width: playerBox.width,
-                top: playerTop,
-                height: playerH,
-                child: Semantics(
-                  button: true,
-                  label: l.playerHelpLabel,
-                  child: GestureDetector(
-                    key: const Key('player-help'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _help,
-                    child: AnimatedCharacter(
-                      id: id.name,
-                      controller: _char,
-                      bpm: s.tempo.toDouble(),
-                    ),
+                // A light cream wash: the instrument, not the pond, is the subject.
+                Positioned.fill(
+                  child: ColoredBox(color: t.paper.withValues(alpha: 0.35)),
+                ),
+                // The instrument and its touch surface.
+                Positioned.fromRect(
+                  rect: fit.picture,
+                  child: Image.asset(
+                    _surface.image,
+                    fit: BoxFit.fill,
+                    excludeFromSemantics: true,
                   ),
                 ),
-              ),
-              Positioned(
-                left: left ? playerBox.right - 24 : null,
-                right: left ? null : size.width - playerBox.left - 24,
-                // Beside the player: above its shoulder when it sits low, at
-                // its side when it sits at the top (clear of the top bar).
-                top: _surface.playerCorner.y < 0
-                    ? playerTop + playerH * 0.25
-                    : null,
-                bottom: _surface.playerCorner.y < 0
-                    ? null
-                    : size.height - playerTop - playerH * 0.35,
-                child: IgnorePointer(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    switchInCurve: Curves.easeOutBack,
-                    transitionBuilder: (child, a) => ScaleTransition(
-                      scale: a,
-                      alignment: left
-                          ? Alignment.bottomLeft
-                          : Alignment.bottomRight,
-                      child: FadeTransition(opacity: a, child: child),
-                    ),
-                    child: _say == null
-                        ? const SizedBox.shrink()
-                        : ConstrainedBox(
-                            key: ValueKey(_say),
-                            constraints: const BoxConstraints(maxWidth: 300),
-                            child: Semantics(
-                              liveRegion: true,
-                              child: SpeechBubble(
-                                text: _say!,
-                                tailRight: !left,
-                              ),
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-              // Top: back, name, card, free scale.
-              Positioned(
-                left: insets.left + 12,
-                right: insets.right + 12,
-                top: insets.top + 8,
-                height: barH - 8,
-                child: Row(
-                  children: [
-                    SealButton(
-                      key: const Key('back'),
-                      icon: Icons.arrow_back_rounded,
-                      tooltip: MaterialLocalizations.of(context)
-                          .backButtonTooltip,
-                      color: t.sonRed,
-                      onPressed: () => Navigator.maybePop(context),
-                    ),
-                    SizedBox(width: t.spaceMd),
-                    // Name and card button shrink together on small phones.
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            NameCartouche(name: name),
-                            SizedBox(width: t.spaceSm),
-                            _CardPill(
-                              label: l.openCard,
-                              onPressed: () => Navigator.pushNamed(
-                                  context, Routes.card(id)),
-                            ),
-                          ],
+                Positioned.fill(
+                  child: Semantics(
+                    label: name,
+                    hint: l.hintSwipe,
+                    child: Listener(
+                      key: const Key('play-surface'),
+                      behavior: HitTestBehavior.opaque,
+                      onPointerDown: (e) => _pointer(e, fit, TouchPhase.down),
+                      onPointerMove: (e) => _pointer(e, fit, TouchPhase.move),
+                      onPointerUp: (e) => _pointer(e, fit, TouchPhase.up),
+                      onPointerCancel: (e) => _pointer(e, fit, TouchPhase.up),
+                      child: CustomPaint(
+                        painter: _FeedbackPainter(
+                          surface: _surface,
+                          fit: fit,
+                          hits: _hits,
+                          now: () => _now,
+                          rodActive: () => _onRod.isNotEmpty,
+                          rodOffset: () => _rodOffset,
+                          helpUntil: () => _helpUntil,
+                          lessonLit: () => _run?.lit ?? const [],
+                          lessonUpcoming: () => _run?.upcoming ?? const [],
+                          tokens: t,
+                          repaint: _repaint,
                         ),
                       ),
                     ),
-                    SizedBox(width: t.spaceSm),
-                    _FreeScale(
-                      label: l.freeScale,
-                      value: s.freeScale(id) || s.scale == ScaleId.unlocked,
-                      // The global Unlocked scale already frees every
-                      // instrument, so the switch then shows on and cannot
-                      // be changed. The backend follows the store.
-                      onChanged: s.scale == ScaleId.unlocked
-                          ? null
-                          : (v) => s.setFreeScale(id, v),
+                  ),
+                ),
+                // Player, in its own strip, in front. Touch it for help.
+                Positioned(
+                  left: playerBox.left,
+                  width: playerBox.width,
+                  top: playerTop,
+                  height: playerH,
+                  child: Semantics(
+                    button: true,
+                    label: l.playerHelpLabel,
+                    child: GestureDetector(
+                      key: const Key('player-help'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _help,
+                      child: AnimatedCharacter(
+                        id: id.name,
+                        controller: _char,
+                        bpm: s.tempo.toDouble(),
+                      ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              if (_showHint!)
-                _Hint(
-                  surface: _surface,
-                  fit: fit,
-                  label: l.hintSwipe,
-                  onDismiss: () => setState(() => _showHint = false),
+                Positioned(
+                  left: left ? playerBox.right - 24 : null,
+                  right: left ? null : size.width - playerBox.left - 24,
+                  // Beside the player: above its shoulder when it sits low, at
+                  // its side when it sits at the top (clear of the top bar).
+                  top: _surface.playerCorner.y < 0
+                      ? playerTop + playerH * 0.25
+                      : null,
+                  bottom: _surface.playerCorner.y < 0
+                      ? null
+                      : size.height - playerTop - playerH * 0.35,
+                  child: IgnorePointer(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      switchInCurve: Curves.easeOutBack,
+                      transitionBuilder: (child, a) => ScaleTransition(
+                        scale: a,
+                        alignment: left
+                            ? Alignment.bottomLeft
+                            : Alignment.bottomRight,
+                        child: FadeTransition(opacity: a, child: child),
+                      ),
+                      child: _say == null
+                          ? const SizedBox.shrink()
+                          : ConstrainedBox(
+                              key: ValueKey(_say),
+                              constraints: const BoxConstraints(maxWidth: 300),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: SpeechBubble(
+                                  text: _say!,
+                                  tailRight: !left,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
                 ),
-            ],
-          );
-        }),
+                // Top: back, name, card, free scale.
+                Positioned(
+                  left: insets.left + 12,
+                  right: insets.right + 12,
+                  top: insets.top + 8,
+                  height: barH - 8,
+                  child: Row(
+                    children: [
+                      SealButton(
+                        key: const Key('back'),
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).backButtonTooltip,
+                        color: t.sonRed,
+                        onPressed: () => Navigator.maybePop(context),
+                      ),
+                      SizedBox(width: t.spaceMd),
+                      // Name and card button shrink together on small phones.
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              NameCartouche(name: name),
+                              SizedBox(width: t.spaceSm),
+                              _CardPill(
+                                label: l.openCard,
+                                onPressed: () => Navigator.pushNamed(
+                                  context,
+                                  Routes.card(id),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: t.spaceSm),
+                      if (_run == null)
+                        _FreeScale(
+                          label: l.freeScale,
+                          value: s.freeScale(id) || s.scale == ScaleId.unlocked,
+                          // The global Unlocked scale already frees every
+                          // instrument, so the switch then shows on and cannot
+                          // be changed. The backend follows the store.
+                          onChanged: s.scale == ScaleId.unlocked
+                              ? null
+                              : (v) => s.setFreeScale(id, v),
+                        ),
+                    ],
+                  ),
+                ),
+                if (_run != null)
+                  Positioned(
+                    top: insets.top + barH,
+                    left: 0,
+                    right: insets.right,
+                    bottom: 0,
+                    child: LessonHud(
+                      run: _run!,
+                      melobiHeight: math.max(72.0, size.height * 0.17),
+                      onFinished: (stars) => Navigator.pop(context, stars),
+                    ),
+                  ),
+                if (_showHint!)
+                  _Hint(
+                    surface: _surface,
+                    fit: fit,
+                    label: l.hintSwipe,
+                    onDismiss: () => setState(() => _showHint = false),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -489,11 +553,15 @@ class _FeedbackPainter extends CustomPainter {
     required this.rodActive,
     required this.rodOffset,
     required this.helpUntil,
+    required this.lessonLit,
+    required this.lessonUpcoming,
     required this.tokens,
     required super.repaint,
   });
 
   final double Function() helpUntil;
+  final List<int> Function() lessonLit;
+  final List<UpcomingMark> Function() lessonUpcoming;
 
   final InstrumentSurface surface;
   final _Fit fit;
@@ -521,9 +589,7 @@ class _FeedbackPainter extends CustomPainter {
       }
       flash = flash.clamp(0.0, 1.0);
       // While helping, the marks pulse one after another, left to right.
-      final help = t < helpUntil()
-          ? math.sin(t * 6 - i * 0.6).abs()
-          : 0.0;
+      final help = t < helpUntil() ? math.sin(t * 6 - i * 0.6).abs() : 0.0;
       final r = surface.markRadius * (1 + 0.25 * flash + 0.45 * help);
       canvas.drawCircle(
         marks[i],
@@ -546,6 +612,45 @@ class _FeedbackPainter extends CustomPainter {
     }
 
     surface.paintFeedback(canvas, hits, t);
+
+    // Lesson, round 1: the spot(s) to play now, big and breathing.
+    for (final i in lessonLit()) {
+      final pulse = 0.5 + 0.5 * math.sin(t * 7);
+      final r = surface.markRadius;
+      canvas.drawCircle(
+        marks[i],
+        r * (1.9 + 0.35 * pulse),
+        Paint()..color = tokens.hoe.withValues(alpha: 0.35 + 0.25 * pulse),
+      );
+      canvas.drawCircle(marks[i], r * 1.15, Paint()..color = tokens.hoe);
+      canvas.drawCircle(
+        marks[i],
+        r * (1.9 + 0.35 * pulse),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5 / fit.scale
+          ..color = tokens.sonRed,
+      );
+    }
+    // Lesson, round 2: a ring closes on each spot; touch when it meets it.
+    for (final u in lessonUpcoming()) {
+      final r = surface.markRadius;
+      final ring = r * (1.2 + 3.2 * (1 - u.progress));
+      canvas.drawCircle(
+        marks[u.mark],
+        r * 1.15,
+        Paint()
+          ..color = u.hittable ? tokens.hoe : tokens.hoe.withValues(alpha: 0.5),
+      );
+      canvas.drawCircle(
+        marks[u.mark],
+        ring,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6 / fit.scale
+          ..color = tokens.sonRed.withValues(alpha: 0.4 + 0.6 * u.progress),
+      );
+    }
 
     // A ring printed outward from each touch.
     for (final h in hits) {
@@ -572,7 +677,9 @@ class _FeedbackPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = 7 / fit.scale * (active ? 1.4 : 1)
-        ..color = (active ? tokens.sonRed : ink).withValues(alpha: active ? 1 : 0.55);
+        ..color = (active ? tokens.sonRed : ink).withValues(
+          alpha: active ? 1 : 0.55,
+        );
       final top = c + Offset(0, -110 + dy * 0.3);
       final bottom = c + Offset(0, 110 + dy * 0.3);
       canvas.drawLine(top, bottom, p);
@@ -795,7 +902,9 @@ class _HintState extends State<_Hint> with SingleTickerProviderStateMixin {
             height: d,
             decoration: ShapeDecoration(
               color: t.hoe,
-              shape: CircleBorder(side: BorderSide(color: t.printInk, width: 3)),
+              shape: CircleBorder(
+                side: BorderSide(color: t.printInk, width: 3),
+              ),
             ),
             child: Icon(icon, size: 48, color: t.printInk),
           ),

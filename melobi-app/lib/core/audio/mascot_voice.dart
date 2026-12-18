@@ -33,6 +33,23 @@ class VoiceLines {
     'factTrung',
     'factTrong',
     'factGong',
+    'storyStart',
+    'storyHelpBau',
+    'storyHelpTranh',
+    'storyHelpSao',
+    'storyHelpTrung',
+    'storyHelpTrong',
+    'storyHelpGong',
+    'lessonStart',
+    'lessonGood',
+    'lessonOops',
+    'lessonInTimeOffer',
+    'lessonInTimeStart',
+    'lessonDone',
+    'storyReplay',
+    'storyConcert',
+    'storyFreePlay',
+    'storyWait',
   ];
   static const langs = ['vi', 'en'];
 
@@ -44,7 +61,7 @@ class VoiceLines {
   static int? note(String lang, String key) {
     final l = langs.indexOf(lang), k = keys.indexOf(key);
     if (l < 0 || k < 0) return null;
-    return 36 + l * 24 + k;
+    return 12 + l * 56 + k; // room for 56 lines per language
   }
 
   /// Copies the lines out of the app into [dir] and writes `voice.sfz`.

@@ -308,6 +308,132 @@ abstract class AppLocalizations {
   /// **'Tây Nguyên'**
   String get regionGong;
 
+  /// No description provided for @storyStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào bạn nhỏ! Các bạn nhạc công đang cần bạn giúp đấy!'**
+  String get storyStart;
+
+  /// No description provided for @storyHelpBau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp bạn chơi đàn bầu nhé! Chạm vào bạn ấy nào!'**
+  String get storyHelpBau;
+
+  /// No description provided for @storyHelpTranh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp bạn chơi đàn tranh nhé! Chạm vào bạn ấy nào!'**
+  String get storyHelpTranh;
+
+  /// No description provided for @storyHelpSao.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp bạn thổi sáo trúc nhé! Chạm vào bạn ấy nào!'**
+  String get storyHelpSao;
+
+  /// No description provided for @storyHelpTrung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp bạn chơi đàn t\'rưng nhé! Chạm vào bạn ấy nào!'**
+  String get storyHelpTrung;
+
+  /// No description provided for @storyHelpTrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp bạn đánh trống cơm nhé! Chạm vào bạn ấy nào!'**
+  String get storyHelpTrong;
+
+  /// No description provided for @storyHelpGong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp bạn đánh cồng chiêng nhé! Chạm vào bạn ấy nào!'**
+  String get storyHelpGong;
+
+  /// No description provided for @lessonStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào chỗ sáng lên nhé!'**
+  String get lessonStart;
+
+  /// No description provided for @lessonGood.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng rồi!'**
+  String get lessonGood;
+
+  /// No description provided for @lessonOops.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ối, thử lại nhé!'**
+  String get lessonOops;
+
+  /// No description provided for @lessonInTimeOffer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giỏi lắm! Bây giờ thử chơi theo nhịp nhé?'**
+  String get lessonInTimeOffer;
+
+  /// No description provided for @lessonInTimeStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm khi vòng tròn khép lại nhé!'**
+  String get lessonInTimeStart;
+
+  /// No description provided for @lessonDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành rồi! Bạn ấy lên sân khấu nào!'**
+  String get lessonDone;
+
+  /// No description provided for @storyReplay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả ban nhạc chơi lại từ đầu nào!'**
+  String get storyReplay;
+
+  /// No description provided for @storyConcert.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả sáu bạn đã sẵn sàng! Cùng nghe cả bài hát nào!'**
+  String get storyConcert;
+
+  /// No description provided for @storyFreePlay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ thì bạn tự chơi nhé! Kéo các bạn lên sân khấu nào!'**
+  String get storyFreePlay;
+
+  /// No description provided for @storyWait.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn ấy xong rồi! Giúp một bạn khác nhé!'**
+  String get storyWait;
+
+  /// No description provided for @lessonPlayInTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi theo nhịp'**
+  String get lessonPlayInTime;
+
+  /// No description provided for @lessonSkipInTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên sân khấu'**
+  String get lessonSkipInTime;
+
+  /// No description provided for @storyRestart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi lại từ đầu'**
+  String get storyRestart;
+
+  /// No description provided for @storyRestartHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các bạn nhạc công lại cần giúp từ đầu'**
+  String get storyRestartHint;
+
   /// No description provided for @settings.
   ///
   /// In vi, this message translates to:

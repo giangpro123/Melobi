@@ -31,7 +31,8 @@ class SettingsStore extends ChangeNotifier {
     return supportedLanguages.contains(v) ? v! : 'vi';
   }
 
-  int get tempo => (_prefs.getInt('tempo') ?? tempoDefault).clamp(tempoMin, tempoMax);
+  int get tempo =>
+      (_prefs.getInt('tempo') ?? tempoDefault).clamp(tempoMin, tempoMax);
   int get key => (_prefs.getInt('key') ?? 0).clamp(0, keyCount - 1);
   ScaleId get scale {
     final i = _prefs.getInt('scale') ?? 0;
@@ -66,6 +67,48 @@ class SettingsStore extends ChangeNotifier {
       _set('freeScale.${id.name}', v);
   Future<void> markHintSeen(InstrumentId id) =>
       _set('hintSeen.${id.name}', true);
+
+  // --- Story: "help the musicians" ---
+
+  /// The order Melobi suggests: the beat first (drum, gongs), then the
+  /// bamboo, then the strings and the flute on top.
+  static const storyOrder = [
+    InstrumentId.trong,
+    InstrumentId.gong,
+    InstrumentId.trung,
+    InstrumentId.bau,
+    InstrumentId.tranh,
+    InstrumentId.sao,
+  ];
+
+  /// Stars (1..3) a musician got, or 0 if the child has not helped them yet.
+  int storyStars(InstrumentId id) => _prefs.getInt('story.${id.name}') ?? 0;
+  bool storyDone(InstrumentId id) => storyStars(id) > 0;
+  Set<InstrumentId> get storyDoneSet => {
+    for (final id in InstrumentId.values)
+      if (storyDone(id)) id,
+  };
+
+  /// The next musician Melobi asks for, or null when all are done.
+  InstrumentId? get storyNext =>
+      storyOrder.where((id) => !storyDone(id)).firstOrNull;
+
+  /// True once the concert has been heard: the stage is then free play.
+  bool get storyFinished => _prefs.getBool('story.finished') ?? false;
+
+  /// Keeps the best stars of every try.
+  Future<void> completeStory(InstrumentId id, int stars) => _set(
+    'story.${id.name}',
+    stars.clamp(1, 3) > storyStars(id) ? stars.clamp(1, 3) : storyStars(id),
+  );
+  Future<void> finishStory() => _set('story.finished', true);
+  Future<void> resetStory() async {
+    for (final id in InstrumentId.values) {
+      await _prefs.remove('story.${id.name}');
+    }
+    await _prefs.remove('story.finished');
+    notifyListeners();
+  }
 
   // --- PIN (stored as salted SHA-256, never in clear) ---
 
