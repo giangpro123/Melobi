@@ -290,19 +290,15 @@ class _InstrumentScreenState extends State<InstrumentScreen>
             children: [
               const Positioned.fill(
                 child: Image(
-                  image: ExactAssetImage('assets/art/stage/paper.webp',
-                      scale: 2),
-                  repeat: ImageRepeat.repeat,
-                  excludeFromSemantics: true,
-                ),
-              ),
-              const Positioned.fill(
-                child: Image(
                   image: AssetImage('assets/art/stage/pond.webp'),
                   fit: BoxFit.cover,
                   alignment: Alignment.bottomCenter,
                   excludeFromSemantics: true,
                 ),
+              ),
+              // A light cream wash: the instrument, not the pond, is the subject.
+              Positioned.fill(
+                child: ColoredBox(color: t.paper.withValues(alpha: 0.35)),
               ),
               // The instrument and its touch surface.
               Positioned.fromRect(

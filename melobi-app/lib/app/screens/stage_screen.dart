@@ -168,15 +168,7 @@ class _StageScreenState extends State<StageScreen>
               key: _stackKey,
               clipBehavior: Clip.hardEdge,
               children: [
-                // Paper ground.
-                const Positioned.fill(
-                  child: Image(
-                    image: ExactAssetImage('assets/art/stage/paper.webp', scale: 2),
-                    repeat: ImageRepeat.repeat,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                // The printed theatre.
+                // The painted pavilion and its deck.
                 Positioned.fromRect(
                   rect: lay.plateRect,
                   child: const Image(
@@ -185,20 +177,27 @@ class _StageScreenState extends State<StageScreen>
                     excludeFromSemantics: true,
                   ),
                 ),
-                // Lotus corners, behind the waiting row.
+                // A soft shade under the deck's front edge, so the waiting
+                // row reads as the ground in front of the stage.
                 Positioned(
                   left: 0,
-                  bottom: 0,
-                  height: lay.lotusHeight,
-                  child: const _Lotus(),
-                ),
-                Positioned(
                   right: 0,
-                  bottom: 0,
-                  height: lay.lotusHeight,
-                  child: Transform.flip(flipX: true, child: const _Lotus()),
+                  top: lay.stageHeight,
+                  height: 18,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          t.printInk.withValues(alpha: 0.16),
+                          t.printInk.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-                // Title scroll.
+                // The logo.
                 Positioned.fromRect(
                   rect: lay.scrollRect,
                   child: _TitleScroll(text: l.appName),
@@ -543,18 +542,7 @@ class _Ghost extends StatelessWidget {
   }
 }
 
-class _Lotus extends StatelessWidget {
-  const _Lotus();
-
-  @override
-  Widget build(BuildContext context) => const Image(
-        image: AssetImage('assets/art/stage/lotus.webp'),
-        fit: BoxFit.fitHeight,
-        excludeFromSemantics: true,
-      );
-}
-
-/// The Melobi wordmark on the hanging scroll.
+/// The Melobi logo on a white rounded sticker plaque.
 class _TitleScroll extends StatelessWidget {
   const _TitleScroll({required this.text});
   final String text;
@@ -562,50 +550,35 @@ class _TitleScroll extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final colours = [t.sonRed, t.leaf, t.sonRed, t.hoe, t.leaf, t.hoe];
     return LayoutBuilder(builder: (context, box) {
-      final size = box.maxHeight * 0.52;
-      TextStyle style(Color c, {Paint? fg}) => TextStyle(
-            fontFamily: MelobiTokens.displayFont,
-            fontVariations: MelobiTokens.displayWeight(800),
-            fontSize: size,
-            height: 1.0,
-            color: fg == null ? c : null,
-            foreground: fg,
-          );
-      final spans = [
-        for (var i = 0; i < text.length; i++)
-          TextSpan(text: text[i], style: style(colours[i % colours.length])),
-      ];
-      final outline = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(2, size * 0.07)
-        ..strokeJoin = StrokeJoin.round
-        ..color = t.printInk;
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          const Image(
-            image: AssetImage('assets/art/stage/scroll.webp'),
-            fit: BoxFit.fill,
-            excludeFromSemantics: true,
+      final r = box.maxHeight * 0.32;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.white,
+          borderRadius: BorderRadius.circular(r),
+          boxShadow: [
+            BoxShadow(
+              color: t.printInk.withValues(alpha: 0.18),
+              offset: const Offset(0, 4),
+              blurRadius: 12,
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: box.maxWidth * 0.07,
+            vertical: box.maxHeight * 0.12,
           ),
-          Padding(
-            padding: EdgeInsets.only(bottom: box.maxHeight * 0.1),
-            child: Center(
-              child: Semantics(
-                header: true,
-                child: Stack(children: [
-                  Text(text,
-                      style: style(t.printInk, fg: outline),
-                      semanticsLabel: ''),
-                  Text.rich(TextSpan(children: spans),
-                      semanticsLabel: text),
-                ]),
-              ),
+          child: Semantics(
+            header: true,
+            label: text,
+            excludeSemantics: true,
+            child: const Image(
+              image: AssetImage('assets/art/stage/logo.webp'),
+              fit: BoxFit.contain,
             ),
           ),
-        ],
+        ),
       );
     });
   }

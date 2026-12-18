@@ -145,7 +145,9 @@ class _StripPainter extends CustomPainter {
     final ink = tokens.printInk;
     final r = size.height / 2;
     final body = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(r));
-    canvas.drawRRect(body.shift(const Offset(3, 3)), Paint()..color = field);
+    canvas.drawRRect(
+        body.shift(const Offset(0, 3)),
+        Paint()..color = tokens.printInk.withValues(alpha: 0.16));
     canvas.drawRRect(body, Paint()..color = tokens.paper);
     canvas.drawRRect(
       body,

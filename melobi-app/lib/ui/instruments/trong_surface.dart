@@ -112,13 +112,13 @@ class TrongSurface extends InstrumentSurface {
         canvas.drawOval(
           Rect.fromCenter(
               center: const Offset(1110, 402), width: 210, height: 415),
-          Paint()..color = const Color(0xFFE5B62C).withValues(alpha: 0.25 * fade),
+          Paint()..color = const Color(0xFFFFC95C).withValues(alpha: 0.25 * fade),
         );
       } else if (zone == TrongZone.leftCentre || zone == TrongZone.leftRim) {
         canvas.drawOval(
           Rect.fromCenter(
               center: const Offset(108, 330), width: 90, height: 350),
-          Paint()..color = const Color(0xFFE5B62C).withValues(alpha: 0.25 * fade),
+          Paint()..color = const Color(0xFFFFC95C).withValues(alpha: 0.25 * fade),
         );
       }
       final deep = zone == TrongZone.leftCentre ||
@@ -134,8 +134,8 @@ class TrongSurface extends InstrumentSurface {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 5 - 2.5 * t
             ..color = (i == 0
-                    ? const Color(0xFFB0321E)
-                    : const Color(0xFF2E2216))
+                    ? const Color(0xFFF2735C)
+                    : const Color(0xFF4E2E3D))
                 .withValues(alpha: 0.8 * fade),
         );
       }

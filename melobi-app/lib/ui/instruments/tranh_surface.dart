@@ -118,19 +118,19 @@ class TranhSurface extends InstrumentSurface {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 8
           ..strokeCap = StrokeCap.round
-          ..color = const Color(0xFFE5B62C).withValues(alpha: 0.55 * decay),
+          ..color = const Color(0xFFFFC95C).withValues(alpha: 0.55 * decay),
       );
       canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5
-          ..color = const Color(0xFF2E2216).withValues(alpha: 0.5 + 0.4 * decay),
+          ..color = const Color(0xFF4E2E3D).withValues(alpha: 0.5 + 0.4 * decay),
       );
       canvas.drawCircle(
         Offset(markX, stringY(k, markX)),
         10 * decay + 4,
-        Paint()..color = const Color(0xFFB0321E).withValues(alpha: 0.8 * decay),
+        Paint()..color = const Color(0xFFF2735C).withValues(alpha: 0.8 * decay),
       );
     }
   }

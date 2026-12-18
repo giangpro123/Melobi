@@ -2,13 +2,13 @@
 # Generates the launcher icons and native splash images from the mascot.
 # Needs ffmpeg. Run from melobi-app/:  tool/make_branding.sh
 #
-# Colour: the warm red of the gong field (MelobiTokens.fields[gong], #C8321F).
+# Colour: the mascot's coral (#FF8772), as in the logo; the white note sits on it.
 # It is the warm token with the most contrast against the yellow mascot, and
 # the same colour is used behind the app's in-app loading splash.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FF=${FFMPEG:-/opt/homebrew/bin/ffmpeg}
-BG=0xC8321F
+BG=0xFF8772
 SRC=assets/branding/mascot_source.png
 B=assets/branding
 RES=android/app/src/main/res
@@ -65,7 +65,7 @@ X
 cat > $RES/values/colors.xml <<'X'
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#C8321F</color>
+    <color name="ic_launcher_background">#FF8772</color>
 </resources>
 X
 # Native splash image: 288dp canvas (Android 12 splash icon size).

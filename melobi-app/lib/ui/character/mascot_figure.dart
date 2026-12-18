@@ -1,11 +1,17 @@
 import 'package:flutter/widgets.dart';
 
-/// Mai, the yellow music-note mascot, with a slow idle bob. Static when
-/// reduced motion is on.
+/// Melobi, the smiling music-note mascot from the logo, with a slow idle
+/// bob. Static when reduced motion is on.
+///
+/// The sprite is a white shape with the face cut out, tinted [color]: the
+/// brand coral on light backgrounds (the default), white on coral.
 class MascotFigure extends StatefulWidget {
-  const MascotFigure({super.key, this.height = 120});
+  const MascotFigure({super.key, this.height = 120, this.color});
 
   final double height;
+
+  /// Defaults to the brand coral.
+  final Color? color;
 
   @override
   State<MascotFigure> createState() => _MascotFigureState();
@@ -41,7 +47,9 @@ class _MascotFigureState extends State<MascotFigure>
       'assets/art/mascot.webp',
       height: widget.height,
       filterQuality: FilterQuality.medium,
-      semanticLabel: 'Mai',
+      color: widget.color ?? const Color(0xFFFF8772),
+      colorBlendMode: BlendMode.srcIn,
+      semanticLabel: 'Melobi',
     );
     return AnimatedBuilder(
       animation: _c,

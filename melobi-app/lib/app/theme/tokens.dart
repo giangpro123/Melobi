@@ -5,14 +5,14 @@ import '../../core/backend.dart';
 /// Design tokens from art/ART-DIRECTION.md.
 class MelobiTokens extends ThemeExtension<MelobiTokens> {
   const MelobiTokens({
-    this.ink = const Color(0xFF14213D),
+    this.ink = const Color(0xFF4E2E3D),
     this.white = const Color(0xFFFFFFFF),
     this.turmeric = const Color(0xFFFFC21A),
-    this.paper = const Color(0xFFE8C48C),
-    this.sonRed = const Color(0xFFB0321E),
-    this.printInk = const Color(0xFF2E2216),
-    this.leaf = const Color(0xFF3D7A35),
-    this.hoe = const Color(0xFFE5B62C),
+    this.paper = const Color(0xFFFFF6EE),
+    this.sonRed = const Color(0xFFF2735C),
+    this.printInk = const Color(0xFF4E2E3D),
+    this.leaf = const Color(0xFF4F8A6E),
+    this.hoe = const Color(0xFFFFC95C),
     this.spaceXs = 4,
     this.spaceSm = 8,
     this.spaceMd = 16,
@@ -32,8 +32,11 @@ class MelobiTokens extends ThemeExtension<MelobiTokens> {
   final Color white;
   final Color turmeric;
 
-  /// Đông Hồ print palette (the stage world): điệp paper, son red, carved
-  /// line ink, leaf green and hòe yellow.
+  /// The Melobi brand palette (from the logo): [paper] cream, [sonRed] the
+  /// mascot's coral (a shade deeper so white text on it stays readable),
+  /// [printInk] the logo's plum for outlines and text, [leaf] sage green and
+  /// [hoe] butter yellow for highlights. The names are kept from the earlier
+  /// woodblock look so the widgets did not need renaming.
   final Color paper, sonRed, printInk, leaf, hoe;
 
   /// Display face (rounded, covers Vietnamese). Variable: set its weight with
@@ -50,19 +53,17 @@ class MelobiTokens extends ThemeExtension<MelobiTokens> {
 
   /// The colour field each instrument owns.
   static const Map<InstrumentId, Color> fields = {
-    InstrumentId.bau: Color(0xFFF58FAE),
-    InstrumentId.tranh: Color(0xFF1F3A93),
-    InstrumentId.sao: Color(0xFFA8D65C),
-    InstrumentId.trung: Color(0xFF0B6E75),
-    InstrumentId.trong: Color(0xFF8FD3F4),
-    InstrumentId.gong: Color(0xFFC8321F),
+    // Soft pastels taken from each player's costume, all light enough for
+    // the plum text.
+    InstrumentId.bau: Color(0xFF9DB4EC), // the blue áo dài
+    InstrumentId.tranh: Color(0xFFF8BFCB), // the pink áo dài
+    InstrumentId.sao: Color(0xFFE2C29B), // the brown áo bà ba
+    InstrumentId.trung: Color(0xFFF2A08C), // the red woven bands
+    InstrumentId.trong: Color(0xFFA9D6BC), // the green sash
+    InstrumentId.gong: Color(0xFFF3CD7A), // bronze
   };
 
-  static const Set<InstrumentId> _darkFields = {
-    InstrumentId.tranh,
-    InstrumentId.trung,
-    InstrumentId.gong,
-  };
+  static const Set<InstrumentId> _darkFields = {};
 
   Color fieldOf(InstrumentId id) => fields[id]!;
 

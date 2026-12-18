@@ -54,7 +54,7 @@ class _BubblePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = _shape(size);
-    canvas.drawPath(path.shift(const Offset(5, 5)), Paint()..color = t.sonRed);
+    canvas.drawShadow(path, t.printInk.withValues(alpha: 0.5), 6, false);
     canvas.drawPath(path, Paint()..color = t.paper);
     canvas.drawPath(
       path,
