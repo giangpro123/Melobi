@@ -1,0 +1,7 @@
+include: package:flutter_lints/flutter.yaml
+
+# The sfizz_engine plugin has its own analysis_options.yaml and is analysed
+# from its own folder; a bare `flutter analyze` here covers only the app.
+analyzer:
+  exclude:
+    - packages/**
