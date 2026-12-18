@@ -95,8 +95,8 @@ class _LessonHudState extends State<LessonHud> {
       children: [
         // Melobi top right, its bubble to the left.
         Positioned(
-          top: 8,
-          right: 12,
+          top: 4,
+          right: 28,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

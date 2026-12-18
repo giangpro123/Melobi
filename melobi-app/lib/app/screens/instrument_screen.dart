@@ -504,7 +504,7 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                     bottom: 0,
                     child: LessonHud(
                       run: _run!,
-                      melobiHeight: math.max(72.0, size.height * 0.17),
+                      melobiHeight: math.max(84.0, size.height * 0.22),
                       onFinished: (stars) => Navigator.pop(context, stars),
                     ),
                   ),

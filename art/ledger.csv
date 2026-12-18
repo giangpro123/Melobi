@@ -188,3 +188,4 @@ time,name,model,quality,cost_usd,status,refs,prompt
 2026-12-18T17:03:19,en_storyHelpSao,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's help the sáo trúc player! Touch them!
 2026-12-18T17:03:26,en_storyHelpGong,google/gemini-3.8-flash-tts,Leda,0,ok,,Let's help the cồng chiêng player! Touch them!
 2026-12-18T17:03:27,en_storyWait,google/gemini-3.8-flash-tts,Leda,0,ok,,They're done! Let's help someone else!
+2026-12-18T17:05:31,voice batch total,,,0.028958,ok,,34 lines
