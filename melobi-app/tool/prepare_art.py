@@ -104,7 +104,7 @@ def main():
                f"final_player_{i}_pose2.png"],
               [f"player_{i}.webp", f"player_{i}_pose1.webp",
                f"player_{i}_pose2.webp"], f"player_{i}")
-    group(["final_mascot_mai_v1.png"], ["mascot.webp"], "mascot")
+    group(["final_mascot_note.png"], ["mascot.webp"], "mascot")
     for i in IDS:
         cwebp(os.path.join(SRC, f"final_{i}.png"),
               os.path.join(OUT, f"instrument_{i}.webp"), size=(INSTR_W, 0))

@@ -542,46 +542,22 @@ class _Ghost extends StatelessWidget {
   }
 }
 
-/// The Melobi logo on a white rounded sticker plaque.
+/// The Melobi logo, cut out with a white die-cut edge like the players'
+/// stickers, straight on the painting.
 class _TitleScroll extends StatelessWidget {
   const _TitleScroll({required this.text});
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return LayoutBuilder(builder: (context, box) {
-      final r = box.maxHeight * 0.32;
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: t.white,
-          borderRadius: BorderRadius.circular(r),
-          boxShadow: [
-            BoxShadow(
-              color: t.printInk.withValues(alpha: 0.18),
-              offset: const Offset(0, 4),
-              blurRadius: 12,
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: box.maxWidth * 0.07,
-            vertical: box.maxHeight * 0.12,
-          ),
-          child: Semantics(
-            header: true,
-            label: text,
-            excludeSemantics: true,
-            child: const Image(
-              image: AssetImage('assets/art/stage/logo.webp'),
-              fit: BoxFit.contain,
-            ),
-          ),
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        label: text,
+        excludeSemantics: true,
+        child: const Image(
+          image: AssetImage('assets/art/stage/logo.webp'),
+          fit: BoxFit.contain,
         ),
       );
-    });
-  }
 }
 
 /// Settings: a small hòe-yellow seal on the curtain. Adults go on to the
