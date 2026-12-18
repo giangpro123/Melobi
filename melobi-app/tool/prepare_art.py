@@ -105,6 +105,10 @@ def main():
               [f"player_{i}.webp", f"player_{i}_pose1.webp",
                f"player_{i}_pose2.webp"], f"player_{i}")
     group(["final_mascot_note.png"], ["mascot.webp"], "mascot")
+    moods = ["happy", "tired", "surprised", "sad", "proud", "calm", "dizzy",
+             "love", "angry", "cheer", "sleepy", "shy"]
+    group([f"mascot_{m}.png" for m in moods], [f"mascot_{m}.webp" for m in moods],
+          "mascot_moods")
     for i in IDS:
         cwebp(os.path.join(SRC, f"final_{i}.png"),
               os.path.join(OUT, f"instrument_{i}.webp"), size=(INSTR_W, 0))

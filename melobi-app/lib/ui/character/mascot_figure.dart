@@ -3,15 +3,28 @@ import 'package:flutter/widgets.dart';
 /// Melobi, the smiling music-note mascot from the logo, with a slow idle
 /// bob. Static when reduced motion is on.
 ///
-/// The sprite is a white shape with the face cut out, tinted [color]: the
-/// brand coral on light backgrounds (the default), white on coral.
+/// By default Melobi is a die-cut sticker showing a [MascotMood] (from the
+/// expression sheet in `art/brand`). With [color] it is instead the plain
+/// note shape from the logo, tinted that colour (white on the coral splash).
+enum MascotMood {
+  happy, tired, surprised, sad, proud, calm, dizzy, love, angry, cheer,
+  sleepy, shy,
+}
+
 class MascotFigure extends StatefulWidget {
-  const MascotFigure({super.key, this.height = 120, this.color});
+  const MascotFigure({
+    super.key,
+    this.height = 120,
+    this.color,
+    this.mood = MascotMood.happy,
+  });
 
   final double height;
 
-  /// Defaults to the brand coral.
+  /// Plain tinted note shape instead of a mood sticker.
   final Color? color;
+
+  final MascotMood mood;
 
   @override
   State<MascotFigure> createState() => _MascotFigureState();
@@ -43,14 +56,27 @@ class _MascotFigureState extends State<MascotFigure>
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      'assets/art/mascot.webp',
-      height: widget.height,
-      filterQuality: FilterQuality.medium,
-      color: widget.color ?? const Color(0xFFFF8772),
-      colorBlendMode: BlendMode.srcIn,
-      semanticLabel: 'Melobi',
-    );
+    final tint = widget.color;
+    final Widget image = tint != null
+        ? Image.asset(
+            'assets/art/mascot.webp',
+            height: widget.height,
+            filterQuality: FilterQuality.medium,
+            color: tint,
+            colorBlendMode: BlendMode.srcIn,
+            semanticLabel: 'Melobi',
+          )
+        : AnimatedSwitcher(
+            duration: const Duration(milliseconds: 160),
+            child: Image.asset(
+              'assets/art/mascot_${widget.mood.name}.webp',
+              key: ValueKey(widget.mood),
+              height: widget.height,
+              filterQuality: FilterQuality.medium,
+              gaplessPlayback: true,
+              semanticLabel: 'Melobi',
+            ),
+          );
     return AnimatedBuilder(
       animation: _c,
       child: image,
