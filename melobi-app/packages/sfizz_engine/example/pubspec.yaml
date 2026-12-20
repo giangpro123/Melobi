@@ -1,0 +1,32 @@
+name: sfizz_engine_example
+description: Proves sfizz plays the six Melobi instruments on a device.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sfizz_engine:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  # Made by tool/prepare_instruments.py; not kept in git.
+  assets:
+    - assets/instruments/
+    - assets/instruments/samples/cong_chieng/
+    - assets/instruments/samples/dan_bau/
+    - assets/instruments/samples/dan_tranh/
+    - assets/instruments/samples/sao/
+    - assets/instruments/samples/trong_com/
+    - assets/instruments/samples/trung/
