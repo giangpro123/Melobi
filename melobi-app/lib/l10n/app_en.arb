@@ -21,6 +21,7 @@
   "patternB": "Pattern 2",
   "patternMine": "Your own pattern",
   "changePattern": "Change pattern",
+  "didYouKnow": "Did you know?",
   "cardListen": "Listen",
   "cardReadFact": "Read to me",
   "factBau": "The đàn bầu has just one string! One hand touches the string lightly, the other bends the rod so the notes slide up and down.",
@@ -92,6 +93,6 @@
   "recWaiting": "Waiting for the bar…",
   "recNow": "Recording!",
   "clearMine": "Clear my tune",
-  "appSubtitle": "Learn traditional music",
+  "appSubtitle": "Learn traditional instruments",
   "tapToPlay": "Tap a friend to play"
 }

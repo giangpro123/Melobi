@@ -72,6 +72,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get changePattern => 'Đổi điệu';
 
   @override
+  String get didYouKnow => 'Em có biết?';
+
+  @override
   String get cardListen => 'Nghe thử';
 
   @override
@@ -272,7 +275,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clearMine => 'Xoá điệu của bạn';
 
   @override
-  String get appSubtitle => 'Học nhạc truyền thống';
+  String get appSubtitle => 'Học nhạc cụ truyền thống';
 
   @override
   String get tapToPlay => 'Chạm vào bạn nhỏ để chơi đàn';

@@ -72,6 +72,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePattern => 'Change pattern';
 
   @override
+  String get didYouKnow => 'Did you know?';
+
+  @override
   String get cardListen => 'Listen';
 
   @override
@@ -273,7 +276,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearMine => 'Clear my tune';
 
   @override
-  String get appSubtitle => 'Learn traditional music';
+  String get appSubtitle => 'Learn traditional instruments';
 
   @override
   String get tapToPlay => 'Tap a friend to play';

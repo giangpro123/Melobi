@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Đổi điệu'**
   String get changePattern;
 
+  /// No description provided for @didYouKnow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em có biết?'**
+  String get didYouKnow;
+
   /// No description provided for @cardListen.
   ///
   /// In vi, this message translates to:
@@ -611,7 +617,7 @@ abstract class AppLocalizations {
   /// No description provided for @appSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Học nhạc truyền thống'**
+  /// **'Học nhạc cụ truyền thống'**
   String get appSubtitle;
 
   /// No description provided for @tapToPlay.

@@ -81,15 +81,10 @@ class _StageScreenState extends State<StageScreen> {
                   height: 52,
                   child: Row(
                     children: [
-                      Text(
-                        'Melobi',
-                        style: TextStyle(
-                          fontFamily: MelobiTokens.displayFont,
-                          fontVariations: MelobiTokens.displayWeight(800),
-                          fontSize: 36,
-                          height: 1,
-                          color: t.printInk,
-                        ),
+                      Image.asset(
+                        'assets/art/logo.webp',
+                        height: 48,
+                        semanticLabel: 'Melobi',
                       ),
                       const SizedBox(width: 12),
                       Flexible(
@@ -117,7 +112,7 @@ class _StageScreenState extends State<StageScreen> {
                 Expanded(
                   child: Row(
                     children: [
-                      for (final id in InstrumentId.values)
+                      for (final id in _bandOrder)
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -155,7 +150,12 @@ class _StageScreenState extends State<StageScreen> {
                           ? Icons.stop_rounded
                           : Icons.play_arrow_rounded,
                       label: playing ? l.stopBand : l.playBand,
-                      color: playing ? t.leaf : t.sonRed,
+                      color: playing
+                          ? const Color(0xFFBFE8CB)
+                          : const Color(0xFFFFD6CC),
+                      textColor: playing
+                          ? const Color(0xFF1E6B3A)
+                          : t.printInk,
                       onPressed: c == null
                           ? null
                           : () => c.setBandPlaying(!playing),
@@ -182,6 +182,16 @@ class _StageScreenState extends State<StageScreen> {
     );
   }
 }
+
+/// Boy, girl, boy, girl… so cồng chiêng (boy) comes before trống cơm (girl).
+const _bandOrder = [
+  InstrumentId.bau,
+  InstrumentId.tranh,
+  InstrumentId.sao,
+  InstrumentId.trung,
+  InstrumentId.gong,
+  InstrumentId.trong,
+];
 
 TextStyle _font(double size, double weight, Color color) => TextStyle(
   fontFamily: MelobiTokens.displayFont,
@@ -279,7 +289,8 @@ class _FriendCard extends StatelessWidget {
               Expanded(
                 child: _Pill(
                   key: Key('join-${id.name}'),
-                  label: joined ? l.joined : l.join,
+                  semantics: joined ? l.joined : l.join,
+                  label: '',
                   icon: joined ? Icons.check_rounded : Icons.add_rounded,
                   color: joined ? t.leaf : t.paper,
                   textColor: joined ? Colors.white : t.printInk,
@@ -316,8 +327,10 @@ class _Pill extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.glow = false,
+    this.semantics,
   });
 
+  final String? semantics;
   final String label;
   final IconData? icon;
   final Color color, textColor;
@@ -327,7 +340,10 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return AnimatedContainer(
+    return Semantics(
+      button: true,
+      label: semantics,
+      child: AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       height: 44,
       decoration: BoxDecoration(
@@ -351,9 +367,11 @@ class _Pill extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (icon != null) Icon(icon, size: 20, color: textColor),
+                    if (icon != null)
+                      Icon(icon, size: label.isEmpty ? 30 : 20, color: textColor),
                     if (icon != null && label.isNotEmpty) const SizedBox(width: 2),
-                    Text(label, style: _font(17, 800, textColor)),
+                    if (label.isNotEmpty)
+                      Text(label, style: _font(17, 800, textColor)),
                   ],
                 ),
               ),
@@ -361,6 +379,7 @@ class _Pill extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

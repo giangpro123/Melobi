@@ -21,6 +21,7 @@
   "patternB": "Điệu 2",
   "patternMine": "Điệu của bạn",
   "changePattern": "Đổi điệu",
+  "didYouKnow": "Em có biết?",
   "cardListen": "Nghe thử",
   "cardReadFact": "Nghe kể",
   "factBau": "Đàn bầu chỉ có một dây thôi! Tay phải chạm nhẹ vào dây, tay trái uốn cần đàn cho nốt nhạc lượn lên lượn xuống.",
@@ -92,6 +93,6 @@
   "recWaiting": "Chờ đầu nhịp…",
   "recNow": "Đang thu!",
   "clearMine": "Xoá điệu của bạn",
-  "appSubtitle": "Học nhạc truyền thống",
+  "appSubtitle": "Học nhạc cụ truyền thống",
   "tapToPlay": "Chạm vào bạn nhỏ để chơi đàn"
 }

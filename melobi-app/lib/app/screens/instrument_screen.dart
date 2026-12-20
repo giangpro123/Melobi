@@ -276,23 +276,26 @@ class _InstrumentScreenState extends State<InstrumentScreen>
         child: LayoutBuilder(builder: (context, box) {
           final insets = MediaQuery.paddingOf(context);
           final size = box.biggest;
-          final barH = math.max(64.0, size.height * 0.11);
+          final barH = math.max(56.0, size.height * 0.10);
+          // The fact panel on the right; everything else fits beside it.
+          final panelW = math.min(320.0, size.width * 0.25);
+          final rightEdge = size.width - insets.right - panelW - 12;
           // The player gets its own strip at the side of its corner, so the
           // instrument never covers it and it never covers the instrument.
-          final playerH = size.height * 0.30;
+          final playerH = size.height * 0.24;
           final strip = playerH * 0.9;
           final left = _surface.playerCorner.x < 0;
           final area = Rect.fromLTRB(
             insets.left + 8 + (left ? strip : 0),
             insets.top + barH + 4,
-            size.width - insets.right - 8 - (left ? 0 : strip),
+            rightEdge - 8 - (left ? 0 : strip),
             size.height - math.max(insets.bottom, 6),
           );
           final fit = _Fit(_surface.imageSize, area, size);
           final playerBox = Rect.fromLTRB(
             left ? insets.left + 4 : area.right,
             area.top,
-            left ? area.left : size.width - insets.right - 4,
+            left ? area.left : rightEdge - 4,
             area.bottom,
           );
           final playerTop = playerBox.top +
@@ -445,6 +448,14 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                     ),
                   ],
                 ),
+              ),
+              // Did you know? Where it comes from and one fact.
+              Positioned(
+                right: insets.right + 8,
+                width: panelW,
+                top: insets.top + barH + 4,
+                bottom: math.max(insets.bottom, 8),
+                child: _FactSide(id: id),
               ),
               if (_recState > 0)
                 Positioned(
@@ -955,6 +966,97 @@ class _HintState extends State<_Hint> with SingleTickerProviderStateMixin {
             child: Icon(icon, size: 48, color: t.printInk),
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+/// The side panel: region, one short fact, and a button to hear it read.
+class _FactSide extends StatelessWidget {
+  const _FactSide({required this.id});
+  final InstrumentId id;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = context.tokens;
+    final (fact, factKey, region) = switch (id) {
+      InstrumentId.bau => (l.factBau, 'factBau', l.regionBau),
+      InstrumentId.tranh => (l.factTranh, 'factTranh', l.regionTranh),
+      InstrumentId.sao => (l.factSao, 'factSao', l.regionSao),
+      InstrumentId.trung => (l.factTrung, 'factTrung', l.regionTrung),
+      InstrumentId.trong => (l.factTrong, 'factTrong', l.regionTrong),
+      InstrumentId.gong => (l.factGong, 'factGong', l.regionGong),
+    };
+    TextStyle font(double size, double w, Color c) => TextStyle(
+          fontFamily: MelobiTokens.displayFont,
+          fontVariations: MelobiTokens.displayWeight(w),
+          fontSize: size,
+          height: 1.25,
+          color: c,
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: t.fieldOf(id), width: 4),
+        boxShadow: [
+          BoxShadow(
+            color: t.printInk.withValues(alpha: 0.18),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.lightbulb_rounded, color: t.hoe, size: 26),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(l.didYouKnow, style: font(21, 800, t.printInk)),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: t.paper,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.place_rounded, size: 18, color: t.sonRed),
+              const SizedBox(width: 4),
+              Flexible(child: Text(region, style: font(15, 700, t.printInk))),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Text(fact, style: font(17, 600, t.printInk)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const Key('read-fact'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFFFD6CC),
+                foregroundColor: t.printInk,
+                minimumSize: const Size(0, 46),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: () => MascotVoice.instance
+                  ?.say(SettingsScope.of(context).language, factKey),
+              icon: const Icon(Icons.volume_up_rounded),
+              label: Text(l.cardReadFact, style: font(17, 800, t.printInk)),
+            ),
+          ),
+        ],
       ),
     );
   }
