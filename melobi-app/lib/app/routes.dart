@@ -4,7 +4,6 @@ import '../core/backend.dart';
 import 'adult/adult_screen.dart';
 import 'screens/instrument_card_screen.dart';
 import 'screens/instrument_screen.dart';
-import 'screens/settings_screen.dart';
 import 'screens/stage_screen.dart';
 
 /// Plain Navigator with named routes: four screens do not need go_router, and
@@ -24,7 +23,7 @@ class Routes {
     if (seg.isNotEmpty) {
       switch (seg.first) {
         case 'settings':
-          page = const SettingsScreen();
+          page = const AdultScreen();
         case 'adult':
           page = const AdultScreen();
         case 'instrument' || 'card':

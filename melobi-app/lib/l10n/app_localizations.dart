@@ -547,6 +547,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lưu'**
   String get save;
+
+  /// No description provided for @playBand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi cả ban'**
+  String get playBand;
+
+  /// No description provided for @stopBand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng ban nhạc'**
+  String get stopBand;
+
+  /// No description provided for @metronome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy đếm nhịp'**
+  String get metronome;
+
+  /// No description provided for @join.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham gia'**
+  String get join;
+
+  /// No description provided for @joined.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tham gia'**
+  String get joined;
+
+  /// No description provided for @record.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu âm'**
+  String get record;
+
+  /// No description provided for @recordStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng thu'**
+  String get recordStop;
+
+  /// No description provided for @recWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ đầu nhịp…'**
+  String get recWaiting;
+
+  /// No description provided for @recNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang thu!'**
+  String get recNow;
+
+  /// No description provided for @clearMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá điệu của bạn'**
+  String get clearMine;
+
+  /// No description provided for @appSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học nhạc truyền thống'**
+  String get appSubtitle;
+
+  /// No description provided for @tapToPlay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào bạn nhỏ để chơi đàn'**
+  String get tapToPlay;
 }
 
 class _AppLocalizationsDelegate

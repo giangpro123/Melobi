@@ -241,4 +241,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
+
+  @override
+  String get playBand => 'Play band';
+
+  @override
+  String get stopBand => 'Stop band';
+
+  @override
+  String get metronome => 'Metronome';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get joined => 'Joined';
+
+  @override
+  String get record => 'Record';
+
+  @override
+  String get recordStop => 'Stop';
+
+  @override
+  String get recWaiting => 'Waiting for the bar…';
+
+  @override
+  String get recNow => 'Recording!';
+
+  @override
+  String get clearMine => 'Clear my tune';
+
+  @override
+  String get appSubtitle => 'Learn traditional music';
+
+  @override
+  String get tapToPlay => 'Tap a friend to play';
 }

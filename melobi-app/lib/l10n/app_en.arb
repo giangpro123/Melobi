@@ -71,9 +71,27 @@
   "instrumentPlaceholder": "The instrument will go here",
   "openCard": "Open card",
   "loadingProgress": "{percent}% ready",
-  "@loadingProgress": {"placeholders": {"percent": {"type": "int"}}},
+  "@loadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "loading": "Getting the instruments ready…",
   "soundError": "Sound could not start on this device.",
   "volume": "Volume",
-  "save": "Save"
+  "save": "Save",
+  "playBand": "Play band",
+  "stopBand": "Stop band",
+  "metronome": "Metronome",
+  "join": "Join",
+  "joined": "Joined",
+  "record": "Record",
+  "recordStop": "Stop",
+  "recWaiting": "Waiting for the bar…",
+  "recNow": "Recording!",
+  "clearMine": "Clear my tune",
+  "appSubtitle": "Learn traditional music",
+  "tapToPlay": "Tap a friend to play"
 }

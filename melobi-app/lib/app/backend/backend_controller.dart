@@ -165,6 +165,17 @@ class BackendController extends ChangeNotifier with WidgetsBindingObserver {
     _notify();
   }
 
+  bool _metronome = false;
+
+  /// The metronome click (follows the band clock).
+  bool get metronome => _metronome;
+
+  void setMetronome(bool on) {
+    _metronome = on;
+    backend.setMetronome(on);
+    _notify();
+  }
+
   /// Background: the band stops and the device's audio pauses (it would
   /// otherwise keep playing and drain the battery). Back in front: the audio
   /// device starts again; the band stays stopped until play is pressed.
@@ -201,6 +212,7 @@ class BackendController extends ChangeNotifier with WidgetsBindingObserver {
     send('scale', s.scale, () => b.setScale(s.scale));
     send('reverb', s.reverb, () => b.setReverb(s.reverb));
     send('master', s.master, () => b.setMaster(s.master));
+    if (force) b.setMetronome(_metronome);
     for (final id in InstrumentId.values) {
       final v = s.volume(id);
       send('volume.${id.name}', v, () => b.setVolume(id, v));

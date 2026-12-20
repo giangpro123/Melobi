@@ -37,6 +37,11 @@ class _InstrumentScreenState extends State<InstrumentScreen>
   late final InstrumentSurface _surface = InstrumentSurface.of(widget.id);
   bool? _showHint;
 
+  /// Rec state from the engine: 0 idle, 1 waiting, 2 count-in, 3-4 recording.
+  int _recState = 0;
+  int _count = 0;
+  int _step = 0;
+
   final CharacterController _char = CharacterController();
   MelobiBackend? _listening;
   StreamSubscription<BackendEvent>? _events;
@@ -113,6 +118,12 @@ class _InstrumentScreenState extends State<InstrumentScreen>
       _events = backend?.events.listen((e) {
         if (e is NoteEvent && e.instrument == widget.id && e.velocity > 0) {
           _char.note();
+        } else if (e is RecStateEvent && e.instrument == widget.id) {
+          setState(() => _recState = e.state);
+        } else if (e is CountEvent && e.instrument == widget.id) {
+          setState(() => _count = e.count);
+        } else if (e is StepEvent && _recState >= 3) {
+          setState(() => _step = e.step);
         }
       });
     }
@@ -288,22 +299,6 @@ class _InstrumentScreenState extends State<InstrumentScreen>
               (playerBox.height - playerH) * (_surface.playerCorner.y + 1) / 2;
           return Stack(
             children: [
-              const Positioned.fill(
-                child: Image(
-                  image: ExactAssetImage('assets/art/stage/paper.webp',
-                      scale: 2),
-                  repeat: ImageRepeat.repeat,
-                  excludeFromSemantics: true,
-                ),
-              ),
-              const Positioned.fill(
-                child: Image(
-                  image: AssetImage('assets/art/stage/pond.webp'),
-                  fit: BoxFit.cover,
-                  alignment: Alignment.bottomCenter,
-                  excludeFromSemantics: true,
-                ),
-              ),
               // The instrument and its touch surface.
               Positioned.fromRect(
                 rect: fit.picture,
@@ -431,6 +426,8 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                               onPressed: () => Navigator.pushNamed(
                                   context, Routes.card(id)),
                             ),
+                            SizedBox(width: t.spaceMd),
+                            ..._controls(context, l, t),
                           ],
                         ),
                       ),
@@ -449,6 +446,13 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                   ],
                 ),
               ),
+              if (_recState > 0)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: insets.top + barH + 6,
+                  child: IgnorePointer(child: Center(child: _recBanner(l, t))),
+                ),
               if (_showHint!)
                 _Hint(
                   surface: _surface,
@@ -459,6 +463,153 @@ class _InstrumentScreenState extends State<InstrumentScreen>
             ],
           );
         }),
+      ),
+    );
+  }
+}
+
+extension on _InstrumentScreenState {
+  /// A / B / mine, Rec and Join, in the top bar. The chosen tune glows.
+  List<Widget> _controls(
+      BuildContext context, AppLocalizations l, MelobiTokens t) {
+    final c = BackendScope.maybeOf(context);
+    final id = widget.id;
+    final src = c?.sourceOf(id) ?? LoopSource.a;
+    final joined = c?.onStage.contains(id) ?? false;
+    final rec = _recState > 0;
+    Widget chip(String label, LoopSource s) => _Chip(
+          key: Key('src-${s.name}'),
+          label: label,
+          on: src == s,
+          onColor: t.hoe,
+          onTap: () => c?.setSource(id, s),
+        );
+    return [
+      chip('A', LoopSource.a),
+      const SizedBox(width: 6),
+      chip('B', LoopSource.b),
+      const SizedBox(width: 6),
+      chip(l.patternMine, LoopSource.mine),
+      SizedBox(width: t.spaceMd),
+      _Chip(
+        key: const Key('rec'),
+        label: rec ? l.recordStop : l.record,
+        on: rec,
+        onColor: t.sonRed,
+        onTap: () => c?.backend.setRecord(id, !rec),
+      ),
+      const SizedBox(width: 6),
+      _Chip(
+        key: const Key('join'),
+        label: joined ? l.joined : l.join,
+        on: joined,
+        onColor: t.leaf,
+        onTap: () => c?.setOnStage(id, !joined),
+      ),
+    ];
+  }
+
+  /// Waiting, the big 4-3-2-1, then a bar filling over the two bars.
+  Widget _recBanner(AppLocalizations l, MelobiTokens t) {
+    final style = TextStyle(
+      fontFamily: MelobiTokens.displayFont,
+      fontVariations: MelobiTokens.displayWeight(800),
+      color: Colors.white,
+    );
+    final Widget inner;
+    if (_recState == 2 && _count > 0) {
+      inner = Text('$_count', style: style.copyWith(fontSize: 64, height: 1));
+    } else if (_recState >= 3) {
+      final done = ((_recState - 3) * 16 + _step % 16 + 1) / 32;
+      inner = Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(l.recNow, style: style.copyWith(fontSize: 22)),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 220,
+          child: Row(children: [
+            for (var bar = 0; bar < 2; bar++)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      minHeight: 16,
+                      value: ((done * 2) - bar).clamp(0.0, 1.0),
+                      color: t.hoe,
+                      backgroundColor: Colors.white.withValues(alpha: 0.35),
+                    ),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ]);
+    } else {
+      inner = Text(l.recWaiting, style: style.copyWith(fontSize: 22));
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+      decoration: BoxDecoration(
+        color: t.sonRed,
+        borderRadius: BorderRadius.circular(40),
+        boxShadow: [BoxShadow(color: t.printInk.withValues(alpha: 0.3), offset: const Offset(0, 4))],
+      ),
+      child: inner,
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({
+    super.key,
+    required this.label,
+    required this.on,
+    required this.onColor,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool on;
+  final Color onColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final dark = onColor.computeLuminance() < 0.5;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      constraints: BoxConstraints(minHeight: t.childTouch, minWidth: t.childTouch),
+      decoration: BoxDecoration(
+        color: on ? onColor : Colors.white,
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: t.printInk, width: 3),
+        boxShadow: on
+            ? [BoxShadow(color: onColor.withValues(alpha: 0.8), blurRadius: 14)]
+            : null,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(40),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: MelobiTokens.displayFont,
+                  fontVariations: MelobiTokens.displayWeight(800),
+                  fontSize: 22,
+                  color: on && dark ? Colors.white : t.printInk,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -240,4 +240,40 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get save => 'Lưu';
+
+  @override
+  String get playBand => 'Chơi cả ban';
+
+  @override
+  String get stopBand => 'Dừng ban nhạc';
+
+  @override
+  String get metronome => 'Máy đếm nhịp';
+
+  @override
+  String get join => 'Tham gia';
+
+  @override
+  String get joined => 'Đã tham gia';
+
+  @override
+  String get record => 'Thu âm';
+
+  @override
+  String get recordStop => 'Dừng thu';
+
+  @override
+  String get recWaiting => 'Chờ đầu nhịp…';
+
+  @override
+  String get recNow => 'Đang thu!';
+
+  @override
+  String get clearMine => 'Xoá điệu của bạn';
+
+  @override
+  String get appSubtitle => 'Học nhạc truyền thống';
+
+  @override
+  String get tapToPlay => 'Chạm vào bạn nhỏ để chơi đàn';
 }

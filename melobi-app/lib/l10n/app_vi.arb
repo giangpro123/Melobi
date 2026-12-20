@@ -71,9 +71,27 @@
   "instrumentPlaceholder": "Nhạc cụ sẽ ở đây",
   "openCard": "Xem thẻ",
   "loadingProgress": "Đã tải {percent}%",
-  "@loadingProgress": {"placeholders": {"percent": {"type": "int"}}},
+  "@loadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "loading": "Đang chuẩn bị nhạc cụ…",
   "soundError": "Không mở được âm thanh trên máy này.",
   "volume": "Âm lượng",
-  "save": "Lưu"
+  "save": "Lưu",
+  "playBand": "Chơi cả ban",
+  "stopBand": "Dừng ban nhạc",
+  "metronome": "Máy đếm nhịp",
+  "join": "Tham gia",
+  "joined": "Đã tham gia",
+  "record": "Thu âm",
+  "recordStop": "Dừng thu",
+  "recWaiting": "Chờ đầu nhịp…",
+  "recNow": "Đang thu!",
+  "clearMine": "Xoá điệu của bạn",
+  "appSubtitle": "Học nhạc truyền thống",
+  "tapToPlay": "Chạm vào bạn nhỏ để chơi đàn"
 }

@@ -5,7 +5,6 @@ import '../../l10n/app_localizations.dart';
 import '../settings/settings_scope.dart';
 import '../settings/settings_store.dart';
 import '../theme/tokens.dart';
-import 'pin_dialog.dart';
 
 class AdultScreen extends StatelessWidget {
   const AdultScreen({super.key});
@@ -46,10 +45,23 @@ class AdultScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.adultMode)),
+      appBar: AppBar(title: Text(l.settings)),
       body: ListView(
         padding: EdgeInsets.all(t.spaceMd),
         children: [
+          ListTile(
+            title: Text(l.language),
+            trailing: SegmentedButton<String>(
+              key: const Key('language-switch'),
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: 'vi', label: Text(l.languageVi)),
+                ButtonSegment(value: 'en', label: Text(l.languageEn)),
+              ],
+              selected: {s.language},
+              onSelectionChanged: (v) => s.setLanguage(v.first),
+            ),
+          ),
           slider(
             l.tempo,
             s.tempo,
@@ -115,21 +127,6 @@ class AdultScreen extends StatelessWidget {
             onSaved: s.setMaxHost,
             label: l.maxHost,
             saveLabel: l.save,
-          ),
-          const Divider(),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              key: const Key('adult-change-pin'),
-              onPressed: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                final changed = await showPinGate(context, forceCreate: true);
-                if (changed) {
-                  messenger.showSnackBar(SnackBar(content: Text(l.pinChanged)));
-                }
-              },
-              child: Text(l.pinChange),
-            ),
           ),
         ],
       ),
