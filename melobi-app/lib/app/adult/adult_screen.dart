@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../core/backend.dart';
@@ -119,15 +120,21 @@ class AdultScreen extends StatelessWidget {
               Key('adult-volume-${id.name}'),
               (v) => s.setVolume(id, v),
             ),
-          const Divider(),
-          Text(l.maxConnection, style: Theme.of(context).textTheme.titleLarge),
-          SizedBox(height: t.spaceSm),
-          _HostField(
-            initial: s.maxHost,
-            onSaved: s.setMaxHost,
-            label: l.maxHost,
-            saveLabel: l.save,
-          ),
+          // The browser cannot talk to Max (no UDP), so no link there.
+          if (!kIsWeb) ...[
+            const Divider(),
+            Text(
+              l.maxConnection,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            SizedBox(height: t.spaceSm),
+            _HostField(
+              initial: s.maxHost,
+              onSaved: s.setMaxHost,
+              label: l.maxHost,
+              saveLabel: l.save,
+            ),
+          ],
         ],
       ),
     );

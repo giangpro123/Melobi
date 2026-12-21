@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -138,6 +139,9 @@ class CharacterPainter extends CustomPainter {
   }
 
   void dispose() {
+    // In the browser a disposed shader also frees the shared sprite image,
+    // so another card showing the same player would go blank.
+    if (kIsWeb) return;
     for (final s in _shaders.values) {
       s.dispose();
     }

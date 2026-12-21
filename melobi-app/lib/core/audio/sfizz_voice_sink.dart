@@ -32,9 +32,9 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
     SfizzEngine Function()? openEngine,
     Future<Directory> Function()? storage,
     InstrumentAssets Function(Directory)? assets,
-  })  : _openEngine = openEngine ?? _openLive,
-        _storage = storage ?? _defaultStorage,
-        _assets = assets ?? ((dir) => InstrumentAssets(target: dir));
+  }) : _openEngine = openEngine ?? _openLive,
+       _storage = storage ?? _defaultStorage,
+       _assets = assets ?? ((dir) => InstrumentAssets(target: dir));
 
   static const clickSlot = 6;
 
@@ -93,18 +93,19 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
   /// (plus the click) at the same time on other isolates. Safe to call twice.
   @override
   Future<void> load() => _loading ??= _load().catchError((Object e) {
-        // Let a later call try again from scratch.
-        _engine?.close();
-        _engine = null;
-        _loading = null;
-        throw e;
-      });
+    // Let a later call try again from scratch.
+    _engine?.close();
+    _engine = null;
+    _loading = null;
+    throw e;
+  });
 
   Future<void> _load() async {
     _emit(LoadStage.extracting, 0);
     final dir = await _storage();
-    final root = await _assets(dir)
-        .extract(onProgress: (f) => _emit(LoadStage.extracting, f * 0.5));
+    final root = await _assets(
+      dir,
+    ).extract(onProgress: (f) => _emit(LoadStage.extracting, f * 0.5));
     final clickPath = await ClickSound.write(Directory('${dir.path}/click'));
 
     final engine = _engine = _openEngine();
@@ -117,7 +118,8 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
     }
 
     await Future.wait([
-      for (final id in InstrumentId.values) one(id.index, '$root/${id.name}.sfz'),
+      for (final id in InstrumentId.values)
+        one(id.index, '$root/${id.name}.sfz'),
       one(clickSlot, clickPath),
     ]);
     // The voice is a nicety: if it cannot be set up, the app plays on.
@@ -159,15 +161,16 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
   void noteOn(InstrumentId id, int midi, int velocity) {
     if (kDebugMode && _logged < 12) {
       _logged++;
-      debugPrint('[melobi] noteOn ${id.name} $midi v$velocity '
-          '(engine ${_engine == null ? 'MISSING' : 'ok'})');
+      debugPrint(
+        '[melobi] noteOn ${id.name} $midi v$velocity '
+        '(engine ${_engine == null ? 'MISSING' : 'ok'})',
+      );
     }
     _engine?.noteOn(_slot(id), midi, velocity.clamp(1, 127));
   }
 
   @override
-  void noteOff(InstrumentId id, int midi) =>
-      _engine?.noteOff(_slot(id), midi);
+  void noteOff(InstrumentId id, int midi) => _engine?.noteOff(_slot(id), midi);
 
   @override
   void allNotesOff(InstrumentId id) => _engine?.allOff(_slot(id));
@@ -201,8 +204,9 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
     _engine?.allOff(voiceSlot);
     _engine?.noteOn(voiceSlot, n, 120);
     final secs = VoiceLines.seconds[n] ?? 3;
-    _speakingUntil = DateTime.now()
-        .add(Duration(milliseconds: (secs * 1000).round()));
+    _speakingUntil = DateTime.now().add(
+      Duration(milliseconds: (secs * 1000).round()),
+    );
   }
 
   DateTime _speakingUntil = DateTime(0);
@@ -233,9 +237,10 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
 
   @override
   void click({required bool accent}) => _engine?.noteOn(
-      clickSlot,
-      accent ? ClickSound.accentNote : ClickSound.beatNote,
-      100);
+    clickSlot,
+    accent ? ClickSound.accentNote : ClickSound.beatNote,
+    100,
+  );
 
   static double _curve(int value, double unity) {
     final x = value.clamp(0, 127) / unity;

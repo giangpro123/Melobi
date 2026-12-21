@@ -42,11 +42,9 @@ class InstrumentAssets {
   Future<String> extract({void Function(double)? onProgress}) async {
     final version = (await bundle.loadString('$root/version.txt')).trim();
     final marker = File('${target.path}/$_marker');
-    final names = (await bundle.loadString('$root/files.txt'))
-        .trim()
-        .split('\n')
-        .where((n) => n.isNotEmpty)
-        .toList();
+    final names = (await bundle.loadString(
+      '$root/files.txt',
+    )).trim().split('\n').where((n) => n.isNotEmpty).toList();
 
     final current = marker.existsSync() && marker.readAsStringSync() == version;
     if (current && names.every((n) => File('${target.path}/$n').existsSync())) {
@@ -62,7 +60,8 @@ class InstrumentAssets {
       final data = await bundle.load('$root/${names[i]}');
       await file.parent.create(recursive: true);
       await file.writeAsBytes(
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      );
       onProgress?.call((i + 1) / names.length);
     }
     await marker.writeAsString(version);

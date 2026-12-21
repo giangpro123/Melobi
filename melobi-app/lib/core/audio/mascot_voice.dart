@@ -60,7 +60,8 @@ class VoiceLines {
         try {
           data = await b.load('assets/voice/$lang/$key.flac');
           await File('${dir.path}/$name').writeAsBytes(
-              data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          );
         } catch (_) {
           continue; // not recorded (yet): that line stays silent
         }
@@ -71,8 +72,10 @@ class VoiceLines {
     if (regions.isEmpty) return null;
     final sfz = File('${dir.path}/voice.sfz');
     // One line at a time; a new line cuts the old one off quickly.
-    await sfz.writeAsString('<global> loop_mode=one_shot polyphony=1 '
-        'ampeg_release=0.08\n$regions');
+    await sfz.writeAsString(
+      '<global> loop_mode=one_shot polyphony=1 '
+      'ampeg_release=0.08\n$regions',
+    );
     return sfz.path;
   }
 
@@ -84,8 +87,12 @@ class VoiceLines {
       const o = 8 + 10;
       final b = [for (var i = 0; i < 8; i++) d.getUint8(o + i)];
       final rate = (b[0] << 12) | (b[1] << 4) | (b[2] >> 4);
-      final total = ((b[3] & 0x0F) << 32) |
-          (b[4] << 24) | (b[5] << 16) | (b[6] << 8) | b[7];
+      final total =
+          ((b[3] & 0x0F) << 32) |
+          (b[4] << 24) |
+          (b[5] << 16) |
+          (b[6] << 8) |
+          b[7];
       return rate > 0 ? total / rate : 3;
     } catch (_) {
       return 3;

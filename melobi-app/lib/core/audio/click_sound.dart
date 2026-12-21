@@ -13,13 +13,18 @@ class ClickSound {
   /// Returns the path of `click.sfz` inside [dir].
   static Future<String> write(Directory dir) async {
     await dir.create(recursive: true);
-    await File('${dir.path}/click_accent.wav')
-        .writeAsBytes(_beep(1800, 0.045, 0.5));
-    await File('${dir.path}/click_beat.wav').writeAsBytes(_beep(1100, 0.04, 0.35));
+    await File(
+      '${dir.path}/click_accent.wav',
+    ).writeAsBytes(_beep(1800, 0.045, 0.5));
+    await File(
+      '${dir.path}/click_beat.wav',
+    ).writeAsBytes(_beep(1100, 0.04, 0.35));
     final sfz = File('${dir.path}/click.sfz');
-    await sfz.writeAsString('<global> loop_mode=one_shot polyphony=4\n'
-        '<region> sample=click_accent.wav key=$accentNote\n'
-        '<region> sample=click_beat.wav key=$beatNote\n');
+    await sfz.writeAsString(
+      '<global> loop_mode=one_shot polyphony=4\n'
+      '<region> sample=click_accent.wav key=$accentNote\n'
+      '<region> sample=click_beat.wav key=$beatNote\n',
+    );
     return sfz.path;
   }
 
