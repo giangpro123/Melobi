@@ -39,6 +39,7 @@ flutter:
     - assets/loops/
     - assets/art/
     - assets/art/stage/
+    - assets/art/facts/
     - assets/voice/vi/
     - assets/voice/en/
   fonts:

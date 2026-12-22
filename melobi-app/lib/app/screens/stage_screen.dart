@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../ui/stage/viet_pattern.dart';
+
 import '../../core/backend.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/character/animated_character.dart';
@@ -71,110 +73,115 @@ class _StageScreenState extends State<StageScreen> {
     return LandscapeLock(
       child: Material(
         color: t.paper,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-            child: Column(
-              children: [
-                // Title and settings.
-                SizedBox(
-                  height: 52,
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        'assets/art/logo.webp',
-                        height: 48,
-                        semanticLabel: 'Melobi',
-                      ),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(
-                          l.appSubtitle,
-                          overflow: TextOverflow.ellipsis,
-                          style: _font(18, 600, t.sonRed),
+        child: VietPattern(
+          color: t.sonRed.withValues(alpha: 0.11),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+              child: Column(
+                children: [
+                  // Title and settings.
+                  SizedBox(
+                    height: 52,
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/art/logo.webp',
+                          height: 48,
+                          semanticLabel: 'Melobi',
                         ),
-                      ),
-                      const Spacer(),
-                      KidButton(
-                        key: const Key('open-settings'),
-                        icon: Icons.settings_rounded,
-                        label: l.settings,
-                        color: Colors.white,
-                        textColor: t.printInk,
-                        onPressed: () =>
-                            Navigator.pushNamed(context, Routes.settings),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                // The band.
-                Expanded(
-                  child: Row(
-                    children: [
-                      for (final id in _bandOrder)
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                            child: _FriendCard(
-                              id: id,
-                              joined: stage.contains(id),
-                              source: c?.sourceOf(id) ?? LoopSource.a,
-                              steps: playing && stage.contains(id)
-                                  ? _steps.stream
-                                  : null,
-                              controller: _chars[id]!,
-                              tempo: tempo,
-                              onOpen: () => Navigator.pushNamed(
-                                context,
-                                Routes.instrument(id),
-                              ),
-                              onJoin: () =>
-                                  c?.setOnStage(id, !stage.contains(id)),
-                              onSource: () => c?.cycleSource(id),
-                            ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            l.appSubtitle,
+                            overflow: TextOverflow.ellipsis,
+                            style: _font(18, 600, t.sonRed),
                           ),
                         ),
+                        const Spacer(),
+                        KidButton(
+                          key: const Key('open-settings'),
+                          icon: Icons.settings_rounded,
+                          label: l.settings,
+                          color: Colors.white,
+                          textColor: t.printInk,
+                          onPressed: () =>
+                              Navigator.pushNamed(context, Routes.settings),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // The band.
+                  Expanded(
+                    child: Row(
+                      children: [
+                        for (final id in _bandOrder)
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                              ),
+                              child: _FriendCard(
+                                id: id,
+                                joined: stage.contains(id),
+                                source: c?.sourceOf(id) ?? LoopSource.a,
+                                steps: playing && stage.contains(id)
+                                    ? _steps.stream
+                                    : null,
+                                controller: _chars[id]!,
+                                tempo: tempo,
+                                onOpen: () => Navigator.pushNamed(
+                                  context,
+                                  Routes.instrument(id),
+                                ),
+                                onJoin: () =>
+                                    c?.setOnStage(id, !stage.contains(id)),
+                                onSource: () => c?.cycleSource(id),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // Play band and metronome.
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      KidButton(
+                        key: const Key('band-toggle'),
+                        big: true,
+                        icon: playing
+                            ? Icons.stop_rounded
+                            : Icons.play_arrow_rounded,
+                        label: playing ? l.stopBand : l.playBand,
+                        color: playing
+                            ? const Color(0xFFBFE8CB)
+                            : const Color(0xFFFFD6CC),
+                        textColor: playing
+                            ? const Color(0xFF1E6B3A)
+                            : t.printInk,
+                        onPressed: c == null
+                            ? null
+                            : () => c.setBandPlaying(!playing),
+                      ),
+                      const SizedBox(width: 16),
+                      KidButton(
+                        key: const Key('metronome-toggle'),
+                        big: true,
+                        icon: Icons.av_timer_rounded,
+                        label: l.metronome,
+                        color: (c?.metronome ?? false) ? t.hoe : Colors.white,
+                        textColor: t.printInk,
+                        onPressed: c == null
+                            ? null
+                            : () => c.setMetronome(!c.metronome),
+                      ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 10),
-                // Play band and metronome.
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    KidButton(
-                      key: const Key('band-toggle'),
-                      big: true,
-                      icon: playing
-                          ? Icons.stop_rounded
-                          : Icons.play_arrow_rounded,
-                      label: playing ? l.stopBand : l.playBand,
-                      color: playing
-                          ? const Color(0xFFBFE8CB)
-                          : const Color(0xFFFFD6CC),
-                      textColor: playing
-                          ? const Color(0xFF1E6B3A)
-                          : t.printInk,
-                      onPressed: c == null
-                          ? null
-                          : () => c.setBandPlaying(!playing),
-                    ),
-                    const SizedBox(width: 16),
-                    KidButton(
-                      key: const Key('metronome-toggle'),
-                      big: true,
-                      icon: Icons.av_timer_rounded,
-                      label: l.metronome,
-                      color: (c?.metronome ?? false) ? t.hoe : Colors.white,
-                      textColor: t.printInk,
-                      onPressed: c == null
-                          ? null
-                          : () => c.setMetronome(!c.metronome),
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -344,42 +351,50 @@ class _Pill extends StatelessWidget {
       button: true,
       label: semantics,
       child: AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      height: 44,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: t.printInk.withValues(alpha: 0.25), width: 2),
-        boxShadow: glow
-            ? [BoxShadow(color: color.withValues(alpha: 0.7), blurRadius: 10)]
-            : null,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
+        duration: const Duration(milliseconds: 180),
+        height: 44,
+        decoration: BoxDecoration(
+          color: color,
           borderRadius: BorderRadius.circular(22),
-          onTap: onTap,
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null)
-                      Icon(icon, size: label.isEmpty ? 30 : 20, color: textColor),
-                    if (icon != null && label.isNotEmpty) const SizedBox(width: 2),
-                    if (label.isNotEmpty)
-                      Text(label, style: _font(17, 800, textColor)),
-                  ],
+          border: Border.all(
+            color: t.printInk.withValues(alpha: 0.25),
+            width: 2,
+          ),
+          boxShadow: glow
+              ? [BoxShadow(color: color.withValues(alpha: 0.7), blurRadius: 10)]
+              : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null)
+                        Icon(
+                          icon,
+                          size: label.isEmpty ? 30 : 20,
+                          color: textColor,
+                        ),
+                      if (icon != null && label.isNotEmpty)
+                        const SizedBox(width: 2),
+                      if (label.isNotEmpty)
+                        Text(label, style: _font(17, 800, textColor)),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }

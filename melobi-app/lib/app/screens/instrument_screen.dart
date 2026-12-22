@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../../ui/stage/viet_pattern.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../core/audio/mascot_voice.dart';
@@ -62,8 +64,6 @@ class _InstrumentScreenState extends State<InstrumentScreen>
   double _helpUntil = 0;
   String? _say;
   Timer? _sayTimer;
-  Timer? _idle;
-  bool _offeredHelp = false;
 
   /// The player says [text] in a bubble for a few seconds.
   void _speak(String text, String voice) {
@@ -83,29 +83,10 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     _wake();
   }
 
-  /// After a quiet while with no playing, the player offers help once.
-  void _restartIdle() {
-    _idle?.cancel();
-    if (_offeredHelp) return;
-    _idle = Timer(const Duration(seconds: 7), () {
-      if (!mounted) return;
-      // Only when this screen is the one showing (not under a card), and
-      // never over another line still being spoken.
-      if (!(ModalRoute.of(context)?.isCurrent ?? true) ||
-          (MascotVoice.instance?.speaking ?? false)) {
-        _restartIdle();
-        return;
-      }
-      _offeredHelp = true;
-      _speak(AppLocalizations.of(context).playerNeedHelp, 'playerNeedHelp');
-    });
-  }
-
   @override
   void initState() {
     super.initState();
     _ticker = createTicker((_) => _tick());
-    _restartIdle();
   }
 
   @override
@@ -132,7 +113,6 @@ class _InstrumentScreenState extends State<InstrumentScreen>
   @override
   void dispose() {
     _sayTimer?.cancel();
-    _idle?.cancel();
     _releaseAll();
     _events?.cancel();
     _char.dispose();
@@ -167,7 +147,6 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     final backend = _listening;
     final p = fit.toPicture(e.localPosition);
     if (phase == TouchPhase.down) {
-      _restartIdle();
       final rod = _surface.rodRect;
       if (rod != null && rod.contains(p)) {
         _onRod.add(e.pointer);
@@ -199,7 +178,10 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     final c = _surface.toCanonical(p);
     if (phase == TouchPhase.up) {
       _fingers.remove(e.pointer);
-      backend?.touch(widget.id, TouchPoint(finger, phase, c?.dx ?? 0, c?.dy ?? 0));
+      backend?.touch(
+        widget.id,
+        TouchPoint(finger, phase, c?.dx ?? 0, c?.dy ?? 0),
+      );
       return;
     }
     if (c == null) return;
@@ -273,207 +255,222 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     return LandscapeLock(
       child: Material(
         color: t.paper,
-        child: LayoutBuilder(builder: (context, box) {
-          final insets = MediaQuery.paddingOf(context);
-          final size = box.biggest;
-          final barH = math.max(56.0, size.height * 0.10);
-          // The fact panel on the right; everything else fits beside it.
-          final panelW = math.min(320.0, size.width * 0.25);
-          final rightEdge = size.width - insets.right - panelW - 12;
-          // The player gets its own strip at the side of its corner, so the
-          // instrument never covers it and it never covers the instrument.
-          final playerH = size.height * 0.24;
-          final strip = playerH * 0.9;
-          final left = _surface.playerCorner.x < 0;
-          final area = Rect.fromLTRB(
-            insets.left + 8 + (left ? strip : 0),
-            insets.top + barH + 4,
-            rightEdge - 8 - (left ? 0 : strip),
-            size.height - math.max(insets.bottom, 6),
-          );
-          final fit = _Fit(_surface.imageSize, area, size);
-          final playerBox = Rect.fromLTRB(
-            left ? insets.left + 4 : area.right,
-            area.top,
-            left ? area.left : rightEdge - 4,
-            area.bottom,
-          );
-          final playerTop = playerBox.top +
-              (playerBox.height - playerH) * (_surface.playerCorner.y + 1) / 2;
-          return Stack(
-            children: [
-              // The instrument and its touch surface.
-              Positioned.fromRect(
-                rect: fit.picture,
-                child: Image.asset(
-                  _surface.image,
-                  fit: BoxFit.fill,
-                  excludeFromSemantics: true,
-                ),
-              ),
-              Positioned.fill(
-                child: Semantics(
-                  label: name,
-                  hint: l.hintSwipe,
-                  child: Listener(
-                    key: const Key('play-surface'),
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: (e) => _pointer(e, fit, TouchPhase.down),
-                    onPointerMove: (e) => _pointer(e, fit, TouchPhase.move),
-                    onPointerUp: (e) => _pointer(e, fit, TouchPhase.up),
-                    onPointerCancel: (e) => _pointer(e, fit, TouchPhase.up),
-                    child: CustomPaint(
-                      painter: _FeedbackPainter(
-                        surface: _surface,
-                        fit: fit,
-                        hits: _hits,
-                        now: () => _now,
-                        rodActive: () => _onRod.isNotEmpty,
-                        rodOffset: () => _rodOffset,
-                        helpUntil: () => _helpUntil,
-                        tokens: t,
-                        repaint: _repaint,
-                      ),
+        child: VietPattern(
+          color: t.sonRed.withValues(alpha: 0.11),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final insets = MediaQuery.paddingOf(context);
+              final size = box.biggest;
+              final barH = math.max(56.0, size.height * 0.10);
+              // The fact panel on the right; everything else fits beside it.
+              final panelW = math.min(320.0, size.width * 0.25);
+              final rightEdge = size.width - insets.right - panelW - 12;
+              // The player gets its own strip at the side of its corner, so the
+              // instrument never covers it and it never covers the instrument.
+              final playerH = size.height * 0.24;
+              final strip = playerH * 0.9;
+              final left = _surface.playerCorner.x < 0;
+              final area = Rect.fromLTRB(
+                insets.left + 8 + (left ? strip : 0),
+                insets.top + barH + 4,
+                rightEdge - 8 - (left ? 0 : strip),
+                size.height - math.max(insets.bottom, 6),
+              );
+              final fit = _Fit(_surface.imageSize, area, size);
+              final playerBox = Rect.fromLTRB(
+                left ? insets.left + 4 : area.right,
+                area.top,
+                left ? area.left : rightEdge - 4,
+                area.bottom,
+              );
+              final playerTop =
+                  playerBox.top +
+                  (playerBox.height - playerH) *
+                      (_surface.playerCorner.y + 1) /
+                      2;
+              return Stack(
+                children: [
+                  // The instrument and its touch surface.
+                  Positioned.fromRect(
+                    rect: fit.picture,
+                    child: Image.asset(
+                      _surface.image,
+                      fit: BoxFit.fill,
+                      excludeFromSemantics: true,
                     ),
                   ),
-                ),
-              ),
-              // Player, in its own strip, in front. Touch it for help.
-              Positioned(
-                left: playerBox.left,
-                width: playerBox.width,
-                top: playerTop,
-                height: playerH,
-                child: Semantics(
-                  button: true,
-                  label: l.playerHelpLabel,
-                  child: GestureDetector(
-                    key: const Key('player-help'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _help,
-                    child: AnimatedCharacter(
-                      id: id.name,
-                      controller: _char,
-                      bpm: s.tempo.toDouble(),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: left ? playerBox.right - 24 : null,
-                right: left ? null : size.width - playerBox.left - 24,
-                // Beside the player: above its shoulder when it sits low, at
-                // its side when it sits at the top (clear of the top bar).
-                top: _surface.playerCorner.y < 0
-                    ? playerTop + playerH * 0.25
-                    : null,
-                bottom: _surface.playerCorner.y < 0
-                    ? null
-                    : size.height - playerTop - playerH * 0.35,
-                child: IgnorePointer(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    switchInCurve: Curves.easeOutBack,
-                    transitionBuilder: (child, a) => ScaleTransition(
-                      scale: a,
-                      alignment: left
-                          ? Alignment.bottomLeft
-                          : Alignment.bottomRight,
-                      child: FadeTransition(opacity: a, child: child),
-                    ),
-                    child: _say == null
-                        ? const SizedBox.shrink()
-                        : ConstrainedBox(
-                            key: ValueKey(_say),
-                            constraints: const BoxConstraints(maxWidth: 300),
-                            child: Semantics(
-                              liveRegion: true,
-                              child: SpeechBubble(
-                                text: _say!,
-                                tailRight: !left,
-                              ),
-                            ),
+                  Positioned.fill(
+                    child: Semantics(
+                      label: name,
+                      hint: l.hintSwipe,
+                      child: Listener(
+                        key: const Key('play-surface'),
+                        behavior: HitTestBehavior.opaque,
+                        onPointerDown: (e) => _pointer(e, fit, TouchPhase.down),
+                        onPointerMove: (e) => _pointer(e, fit, TouchPhase.move),
+                        onPointerUp: (e) => _pointer(e, fit, TouchPhase.up),
+                        onPointerCancel: (e) => _pointer(e, fit, TouchPhase.up),
+                        child: CustomPaint(
+                          painter: _FeedbackPainter(
+                            surface: _surface,
+                            fit: fit,
+                            hits: _hits,
+                            now: () => _now,
+                            rodActive: () => _onRod.isNotEmpty,
+                            rodOffset: () => _rodOffset,
+                            helpUntil: () => _helpUntil,
+                            tokens: t,
+                            repaint: _repaint,
                           ),
-                  ),
-                ),
-              ),
-              // Top: back, name, card, free scale.
-              Positioned(
-                left: insets.left + 12,
-                right: insets.right + 12,
-                top: insets.top + 8,
-                height: barH - 8,
-                child: Row(
-                  children: [
-                    SealButton(
-                      key: const Key('back'),
-                      icon: Icons.arrow_back_rounded,
-                      tooltip: MaterialLocalizations.of(context)
-                          .backButtonTooltip,
-                      color: t.sonRed,
-                      onPressed: () => Navigator.maybePop(context),
-                    ),
-                    SizedBox(width: t.spaceMd),
-                    // Name and card button shrink together on small phones.
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            NameCartouche(name: name),
-                            SizedBox(width: t.spaceSm),
-                            _CardPill(
-                              label: l.openCard,
-                              onPressed: () => Navigator.pushNamed(
-                                  context, Routes.card(id)),
-                            ),
-                            SizedBox(width: t.spaceMd),
-                            ..._controls(context, l, t),
-                          ],
                         ),
                       ),
                     ),
-                    SizedBox(width: t.spaceSm),
-                    _FreeScale(
-                      label: l.freeScale,
-                      value: s.freeScale(id) || s.scale == ScaleId.unlocked,
-                      // The global Unlocked scale already frees every
-                      // instrument, so the switch then shows on and cannot
-                      // be changed. The backend follows the store.
-                      onChanged: s.scale == ScaleId.unlocked
-                          ? null
-                          : (v) => s.setFreeScale(id, v),
+                  ),
+                  // Player, in its own strip, in front. Touch it for help.
+                  Positioned(
+                    left: playerBox.left,
+                    width: playerBox.width,
+                    top: playerTop,
+                    height: playerH,
+                    child: Semantics(
+                      button: true,
+                      label: l.playerHelpLabel,
+                      child: GestureDetector(
+                        key: const Key('player-help'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _help,
+                        child: AnimatedCharacter(
+                          id: id.name,
+                          controller: _char,
+                          bpm: s.tempo.toDouble(),
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-              ),
-              // Did you know? Where it comes from and one fact.
-              Positioned(
-                right: insets.right + 8,
-                width: panelW,
-                top: insets.top + barH + 4,
-                bottom: math.max(insets.bottom, 8),
-                child: _FactSide(id: id),
-              ),
-              if (_recState > 0)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: insets.top + barH + 6,
-                  child: IgnorePointer(child: Center(child: _recBanner(l, t))),
-                ),
-              if (_showHint!)
-                _Hint(
-                  surface: _surface,
-                  fit: fit,
-                  label: l.hintSwipe,
-                  onDismiss: () => setState(() => _showHint = false),
-                ),
-            ],
-          );
-        }),
+                  ),
+                  Positioned(
+                    left: left ? playerBox.right - 24 : null,
+                    right: left ? null : size.width - playerBox.left - 24,
+                    // Beside the player: above its shoulder when it sits low, at
+                    // its side when it sits at the top (clear of the top bar).
+                    top: _surface.playerCorner.y < 0
+                        ? playerTop + playerH * 0.25
+                        : null,
+                    bottom: _surface.playerCorner.y < 0
+                        ? null
+                        : size.height - playerTop - playerH * 0.35,
+                    child: IgnorePointer(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        switchInCurve: Curves.easeOutBack,
+                        transitionBuilder: (child, a) => ScaleTransition(
+                          scale: a,
+                          alignment: left
+                              ? Alignment.bottomLeft
+                              : Alignment.bottomRight,
+                          child: FadeTransition(opacity: a, child: child),
+                        ),
+                        child: _say == null
+                            ? const SizedBox.shrink()
+                            : ConstrainedBox(
+                                key: ValueKey(_say),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 300,
+                                ),
+                                child: Semantics(
+                                  liveRegion: true,
+                                  child: SpeechBubble(
+                                    text: _say!,
+                                    tailRight: !left,
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                  // Top: back, name, card, free scale.
+                  Positioned(
+                    left: insets.left + 12,
+                    right: insets.right + 12,
+                    top: insets.top + 8,
+                    height: barH - 8,
+                    child: Row(
+                      children: [
+                        SealButton(
+                          key: const Key('back'),
+                          icon: Icons.arrow_back_rounded,
+                          tooltip: MaterialLocalizations.of(
+                            context,
+                          ).backButtonTooltip,
+                          color: t.sonRed,
+                          onPressed: () => Navigator.maybePop(context),
+                        ),
+                        SizedBox(width: t.spaceMd),
+                        // Name and card button shrink together on small phones.
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                NameCartouche(name: name),
+                                SizedBox(width: t.spaceSm),
+                                _CardPill(
+                                  label: l.openCard,
+                                  onPressed: () => Navigator.pushNamed(
+                                    context,
+                                    Routes.card(id),
+                                  ),
+                                ),
+                                SizedBox(width: t.spaceMd),
+                                ..._controls(context, l, t),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: t.spaceSm),
+                        _FreeScale(
+                          label: l.freeScale,
+                          value: s.freeScale(id) || s.scale == ScaleId.unlocked,
+                          // The global Unlocked scale already frees every
+                          // instrument, so the switch then shows on and cannot
+                          // be changed. The backend follows the store.
+                          onChanged: s.scale == ScaleId.unlocked
+                              ? null
+                              : (v) => s.setFreeScale(id, v),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Did you know? Where it comes from and one fact.
+                  Positioned(
+                    right: insets.right + 8,
+                    width: panelW,
+                    top: insets.top + barH + 4,
+                    bottom: math.max(insets.bottom, 8),
+                    child: _FactSide(id: id),
+                  ),
+                  if (_recState > 0)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: insets.top + barH + 6,
+                      child: IgnorePointer(
+                        child: Center(child: _recBanner(l, t)),
+                      ),
+                    ),
+                  if (_showHint!)
+                    _Hint(
+                      surface: _surface,
+                      fit: fit,
+                      label: l.hintSwipe,
+                      onDismiss: () => setState(() => _showHint = false),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -482,19 +479,22 @@ class _InstrumentScreenState extends State<InstrumentScreen>
 extension on _InstrumentScreenState {
   /// A / B / mine, Rec and Join, in the top bar. The chosen tune glows.
   List<Widget> _controls(
-      BuildContext context, AppLocalizations l, MelobiTokens t) {
+    BuildContext context,
+    AppLocalizations l,
+    MelobiTokens t,
+  ) {
     final c = BackendScope.maybeOf(context);
     final id = widget.id;
     final src = c?.sourceOf(id) ?? LoopSource.a;
     final joined = c?.onStage.contains(id) ?? false;
     final rec = _recState > 0;
     Widget chip(String label, LoopSource s) => _Chip(
-          key: Key('src-${s.name}'),
-          label: label,
-          on: src == s,
-          onColor: t.hoe,
-          onTap: () => c?.setSource(id, s),
-        );
+      key: Key('src-${s.name}'),
+      label: label,
+      on: src == s,
+      onColor: t.hoe,
+      onTap: () => c?.setSource(id, s),
+    );
     return [
       chip('A', LoopSource.a),
       const SizedBox(width: 6),
@@ -532,30 +532,35 @@ extension on _InstrumentScreenState {
       inner = Text('$_count', style: style.copyWith(fontSize: 64, height: 1));
     } else if (_recState >= 3) {
       final done = ((_recState - 3) * 16 + _step % 16 + 1) / 32;
-      inner = Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(l.recNow, style: style.copyWith(fontSize: 22)),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 220,
-          child: Row(children: [
-            for (var bar = 0; bar < 2; bar++)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      minHeight: 16,
-                      value: ((done * 2) - bar).clamp(0.0, 1.0),
-                      color: t.hoe,
-                      backgroundColor: Colors.white.withValues(alpha: 0.35),
+      inner = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l.recNow, style: style.copyWith(fontSize: 22)),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 220,
+            child: Row(
+              children: [
+                for (var bar = 0; bar < 2; bar++)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          minHeight: 16,
+                          value: ((done * 2) - bar).clamp(0.0, 1.0),
+                          color: t.hoe,
+                          backgroundColor: Colors.white.withValues(alpha: 0.35),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-          ]),
-        ),
-      ]);
+              ],
+            ),
+          ),
+        ],
+      );
     } else {
       inner = Text(l.recWaiting, style: style.copyWith(fontSize: 22));
     }
@@ -564,7 +569,12 @@ extension on _InstrumentScreenState {
       decoration: BoxDecoration(
         color: t.sonRed,
         borderRadius: BorderRadius.circular(40),
-        boxShadow: [BoxShadow(color: t.printInk.withValues(alpha: 0.3), offset: const Offset(0, 4))],
+        boxShadow: [
+          BoxShadow(
+            color: t.printInk.withValues(alpha: 0.3),
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: inner,
     );
@@ -591,7 +601,10 @@ class _Chip extends StatelessWidget {
     final dark = onColor.computeLuminance() < 0.5;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
-      constraints: BoxConstraints(minHeight: t.childTouch, minWidth: t.childTouch),
+      constraints: BoxConstraints(
+        minHeight: t.childTouch,
+        minWidth: t.childTouch,
+      ),
       decoration: BoxDecoration(
         color: on ? onColor : Colors.white,
         borderRadius: BorderRadius.circular(40),
@@ -687,9 +700,7 @@ class _FeedbackPainter extends CustomPainter {
       }
       flash = flash.clamp(0.0, 1.0);
       // While helping, the marks pulse one after another, left to right.
-      final help = t < helpUntil()
-          ? math.sin(t * 6 - i * 0.6).abs()
-          : 0.0;
+      final help = t < helpUntil() ? math.sin(t * 6 - i * 0.6).abs() : 0.0;
       final r = surface.markRadius * (1 + 0.25 * flash + 0.45 * help);
       canvas.drawCircle(
         marks[i],
@@ -738,7 +749,9 @@ class _FeedbackPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = 7 / fit.scale * (active ? 1.4 : 1)
-        ..color = (active ? tokens.sonRed : ink).withValues(alpha: active ? 1 : 0.55);
+        ..color = (active ? tokens.sonRed : ink).withValues(
+          alpha: active ? 1 : 0.55,
+        );
       final top = c + Offset(0, -110 + dy * 0.3);
       final bottom = c + Offset(0, 110 + dy * 0.3);
       canvas.drawLine(top, bottom, p);
@@ -961,7 +974,9 @@ class _HintState extends State<_Hint> with SingleTickerProviderStateMixin {
             height: d,
             decoration: ShapeDecoration(
               color: t.hoe,
-              shape: CircleBorder(side: BorderSide(color: t.printInk, width: 3)),
+              shape: CircleBorder(
+                side: BorderSide(color: t.printInk, width: 3),
+              ),
             ),
             child: Icon(icon, size: 48, color: t.printInk),
           ),
@@ -971,8 +986,17 @@ class _HintState extends State<_Hint> with SingleTickerProviderStateMixin {
   }
 }
 
-
 /// The side panel: region, one short fact, and a button to hear it read.
+/// Who took each photo in the fact panel (Wikimedia Commons).
+const _photoCredit = {
+  InstrumentId.bau: 'Davidlohr Bueso, CC BY 2.0',
+  InstrumentId.tranh: 'Duongdangninh, CC BY-SA 4.0',
+  InstrumentId.sao: 'Violetbonmua, CC BY-SA 4.0',
+  InstrumentId.trung: 'Daderot, CC0',
+  InstrumentId.gong: 'Bùi Thụy Đào Nguyên, CC BY-SA 3.0',
+  InstrumentId.trong: 'Trúc Đồng, CC BY-SA 4.0',
+};
+
 class _FactSide extends StatelessWidget {
   const _FactSide({required this.id});
   final InstrumentId id;
@@ -990,12 +1014,12 @@ class _FactSide extends StatelessWidget {
       InstrumentId.gong => (l.factGong, 'factGong', l.regionGong),
     };
     TextStyle font(double size, double w, Color c) => TextStyle(
-          fontFamily: MelobiTokens.displayFont,
-          fontVariations: MelobiTokens.displayWeight(w),
-          fontSize: size,
-          height: 1.25,
-          color: c,
-        );
+      fontFamily: MelobiTokens.displayFont,
+      fontVariations: MelobiTokens.displayWeight(w),
+      fontSize: size,
+      height: 1.25,
+      color: c,
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       decoration: BoxDecoration(
@@ -1013,13 +1037,15 @@ class _FactSide extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Icon(Icons.lightbulb_rounded, color: t.hoe, size: 26),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(l.didYouKnow, style: font(21, 800, t.printInk)),
-            ),
-          ]),
+          Row(
+            children: [
+              Icon(Icons.lightbulb_rounded, color: t.hoe, size: 26),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(l.didYouKnow, style: font(21, 800, t.printInk)),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -1027,16 +1053,55 @@ class _FactSide extends StatelessWidget {
               color: t.paper,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.place_rounded, size: 18, color: t.sonRed),
-              const SizedBox(width: 4),
-              Flexible(child: Text(region, style: font(15, 700, t.printInk))),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.place_rounded, size: 18, color: t.sonRed),
+                const SizedBox(width: 4),
+                Flexible(child: Text(region, style: font(15, 700, t.printInk))),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           Expanded(
             child: SingleChildScrollView(
-              child: Text(fact, style: font(17, 600, t.printInk)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 10,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
+                            'assets/art/facts/${id.name}.webp',
+                            fit: BoxFit.cover,
+                            semanticLabel: region,
+                          ),
+                          Align(
+                            alignment: Alignment.bottomRight,
+                            child: Container(
+                              color: const Color(0x8C000000),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              child: Text(
+                                'Ảnh: ${_photoCredit[id]}',
+                                style: font(9, 500, Colors.white),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(fact, style: font(17, 600, t.printInk)),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -1050,8 +1115,10 @@ class _FactSide extends StatelessWidget {
                 minimumSize: const Size(0, 46),
                 shape: const StadiumBorder(),
               ),
-              onPressed: () => MascotVoice.instance
-                  ?.say(SettingsScope.of(context).language, factKey),
+              onPressed: () => MascotVoice.instance?.say(
+                SettingsScope.of(context).language,
+                factKey,
+              ),
               icon: const Icon(Icons.volume_up_rounded),
               label: Text(l.cardReadFact, style: font(17, 800, t.printInk)),
             ),

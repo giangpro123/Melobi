@@ -92,10 +92,14 @@ class CharacterMotion {
       final age = t - st;
       final fade = ((stepSeconds * 4 + 0.4 - age) / 0.4).clamp(0.0, 1.0);
       if (fade > 0) {
+        // Hop once a bar: up and down during beat 1, still for beats 2-4.
         final sub = (age / stepSeconds).clamp(0.0, 1.0);
-        final phase = ((_lastStep % 4) + sub) / 4; // 0..1 across a beat
-        bob = fade * math.sin(math.pi * phase);
-        squash += fade * 0.25 * math.exp(-phase * 10);
+        final inBar = _lastStep % 16;
+        if (inBar < 4) {
+          final phase = (inBar + sub) / 4; // 0..1 across beat 1
+          bob = fade * math.sin(math.pi * phase);
+          squash += fade * 0.25 * math.exp(-phase * 10);
+        }
       }
     }
 

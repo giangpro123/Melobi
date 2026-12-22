@@ -70,6 +70,13 @@ Touches and loops are stored as steps of the scale, not notes, so everything sta
   - Trống cơm: ["Trống cơm - 55cm"](https://commons.wikimedia.org/wiki/File:Tr%E1%BB%91ng_c%C6%A1m_-_55cm.jpg) by Trúc Đồng, CC BY-SA 4.0
   - Cồng chiêng: ["Bộ cồng chiêng"](https://commons.wikimedia.org/wiki/File:B%E1%BB%99_c%E1%BB%93ng_chi%C3%AAng.jpg) by Bùi Thụy Đào Nguyên, CC BY-SA 3.0
   - Đàn bầu: source to be added
+- **Photos in the app's "Em có biết?" panel** (Wikimedia Commons, resized):
+  - Đàn bầu: ["Musicians from Hanoi"](https://commons.wikimedia.org/wiki/File:Musicians_from_Hanoi.jpg) by Davidlohr Bueso, CC BY 2.0
+  - Đàn tranh: ["Cach-choi-dan-tranh-150714"](https://commons.wikimedia.org/wiki/File:Cach-choi-dan-tranh-150714.jpg) by Duongdangninh, CC BY-SA 4.0
+  - Sáo trúc: ["Vietnamese flute"](https://commons.wikimedia.org/wiki/File:Vietnamese_flute.JPG) by Violetbonmua, CC BY-SA 4.0
+  - Đàn t'rưng: ["T'rung performance - Da Nang, Vietnam - DSC02193"](https://commons.wikimedia.org/wiki/File:T%27rung_performance_-_Da_Nang,_Vietnam_-_DSC02193.JPG) by Daderot, CC0
+  - Cồng chiêng: ["Bộ cồng chiêng"](https://commons.wikimedia.org/wiki/File:B%E1%BB%99_c%E1%BB%93ng_chi%C3%AAng.jpg) by Bùi Thụy Đào Nguyên, CC BY-SA 3.0
+  - Trống cơm: ["Trống cơm - 55cm"](https://commons.wikimedia.org/wiki/File:Tr%E1%BB%91ng_c%C6%A1m_-_55cm.jpg) by Trúc Đồng, CC BY-SA 4.0
 - Built with help from Claude (Anthropic).
 
 ## Tiếng Việt
