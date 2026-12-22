@@ -75,12 +75,11 @@ class CharacterPainter extends CustomPainter {
   /// leaving a little headroom for the hop.
   Rect fit(Size size) {
     final aspect = sprites.aspect;
-    var h = size.height * headroom;
-    var w = h * aspect;
-    if (w > size.width) {
-      w = size.width;
-      h = w / aspect;
-    }
+    // Size every player as if it were as wide as the widest one (đàn tranh,
+    // 567x720), so narrow players like sáo trúc aren't drawn taller.
+    const widestAspect = 567 / 720;
+    final h = math.min(size.height * headroom, size.width / widestAspect);
+    final w = h * aspect;
     return Rect.fromLTWH((size.width - w) / 2, size.height - h, w, h);
   }
 
