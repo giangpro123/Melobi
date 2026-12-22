@@ -1088,6 +1088,7 @@ class _FactSide extends StatelessWidget {
                               Image.asset(
                                 'assets/art/facts/${id.name}.webp',
                                 fit: BoxFit.cover,
+                                alignment: const Alignment(0, -0.6),
                                 semanticLabel: region,
                               ),
                               Align(
