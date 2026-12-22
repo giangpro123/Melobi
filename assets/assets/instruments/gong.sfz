@@ -1,0 +1,7 @@
+// congchieng: VCSL gongs (CC0)
+<control> default_path=samples/cong_chieng/
+<global> loop_mode=no_loop polyphony=12 ampeg_release=0.25 amp_veltrack=60
+<region> sample=gong_p.flac pitch_keycenter=50 lokey=24 hikey=42 lovel=1 hivel=60 volume=13.5
+<region> sample=gong_mf.flac pitch_keycenter=37 lokey=24 hikey=42 lovel=61 hivel=127 volume=5.8
+<region> sample=gong_2_mp.flac pitch_keycenter=50 lokey=43 hikey=84 lovel=1 hivel=80 volume=14.3
+<region> sample=gong_2_f.flac pitch_keycenter=50 lokey=43 hikey=84 lovel=81 hivel=127 volume=10.8

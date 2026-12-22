@@ -1,0 +1,14 @@
+// danbau: recordings from the Versilian Community Sample Library (CC0 / public domain)
+<control> default_path=samples/dan_bau/
+<global> loop_mode=one_shot polyphony=1 bend_up=1200 bend_down=-1200 ampeg_attack=0.004 ampeg_decay=5 ampeg_sustain=0 cutoff=1500 fil_type=lpf_2p fil_veltrack=1200 amp_veltrack=60
+<region> sample=BowedPsaltery_As3_Main_Pluck_rr1.flac pitch_keycenter=70 lokey=40 hikey=71 lovel=1 hivel=127 volume=11.8
+<region> sample=BowedPsaltery_C4_Main_Pluck_rr1.flac pitch_keycenter=72 lokey=72 hikey=73 lovel=1 hivel=127 volume=10.1
+<region> sample=BowedPsaltery_D4_Main_Pluck_rr1.flac pitch_keycenter=74 lokey=74 hikey=75 lovel=1 hivel=127 volume=10.3
+<region> sample=BowedPsaltery_E4_Main_Pluck_rr2.flac pitch_keycenter=76 lokey=76 hikey=77 lovel=1 hivel=127 volume=13.8
+<region> sample=BowedPsaltery_Fs4_Main_Pluck_rr1.flac pitch_keycenter=78 lokey=78 hikey=79 lovel=1 hivel=127 volume=16.6
+<region> sample=BowedPsaltery_Gs4_Main_Pluck_rr3.flac pitch_keycenter=80 lokey=80 hikey=81 lovel=1 hivel=127 volume=12.4
+<region> sample=BowedPsaltery_As4_Main_Pluck_rr1.flac pitch_keycenter=82 lokey=82 hikey=83 lovel=1 hivel=127 volume=10.7
+<region> sample=BowedPsaltery_C5_Main_Pluck_rr1.flac pitch_keycenter=84 lokey=84 hikey=85 lovel=1 hivel=127 volume=5.4
+<region> sample=BowedPsaltery_D5_Main_Pluck_rr1.flac pitch_keycenter=86 lokey=86 hikey=87 lovel=1 hivel=127 volume=9.4
+<region> sample=BowedPsaltery_E5_Main_Pluck_rr1.flac pitch_keycenter=88 lokey=88 hikey=89 lovel=1 hivel=127 volume=7.2
+<region> sample=BowedPsaltery_Fs5_Main_Pluck_rr3.flac pitch_keycenter=90 lokey=90 hikey=100 lovel=1 hivel=127 volume=11.9

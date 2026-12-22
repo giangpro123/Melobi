@@ -1,0 +1,15 @@
+// saotruc: recordings from the Versilian Community Sample Library (CC0 / public domain)
+<control> default_path=samples/sao/
+<global> loop_mode=no_loop polyphony=4 ampeg_attack=0.03 ampeg_release=0.18 offset=2000 amp_veltrack=30
+<region> sample=AltRecorder_SusVib_F3_rr1_Main.flac pitch_keycenter=65 lokey=48 hikey=66 lovel=1 hivel=127 volume=24.3
+<region> sample=AltRecorder_SusVib_Gs3_rr1_Main.flac pitch_keycenter=68 lokey=67 hikey=69 lovel=1 hivel=127 volume=18.6
+<region> sample=AltRecorder_SusVib_As3_rr1_Main.flac pitch_keycenter=70 lokey=70 hikey=71 lovel=1 hivel=127 volume=15.2
+<region> sample=AltRecorder_SusVib_C4_rr1_Main.flac pitch_keycenter=72 lokey=72 hikey=73 lovel=1 hivel=127 volume=13.0
+<region> sample=AltRecorder_SusVib_D4_rr1_Main.flac pitch_keycenter=74 lokey=74 hikey=75 lovel=1 hivel=127 volume=8.9
+<region> sample=AltRecorder_SusVib_E4_rr1_Main.flac pitch_keycenter=76 lokey=76 hikey=77 lovel=1 hivel=127 volume=5.8
+<region> sample=AltRecorder_SusVib_Fs4_rr1_Main.flac pitch_keycenter=78 lokey=78 hikey=79 lovel=1 hivel=127 volume=5.8
+<region> sample=AltRecorder_SusVib_Gs4_rr1_Main.flac pitch_keycenter=80 lokey=80 hikey=81 lovel=1 hivel=127 volume=10.5
+<region> sample=AltRecorder_SusVib_As4_rr1_Main.flac pitch_keycenter=82 lokey=82 hikey=83 lovel=1 hivel=127 volume=6.3
+<region> sample=AltRecorder_SusVib_C5_rr1_Main.flac pitch_keycenter=84 lokey=84 hikey=85 lovel=1 hivel=127 volume=3.6
+<region> sample=AltRecorder_SusVib_D5_rr1_Main.flac pitch_keycenter=86 lokey=86 hikey=87 lovel=1 hivel=127 volume=1.9
+<region> sample=AltRecorder_SusVib_E5_rr1_Main.flac pitch_keycenter=88 lokey=88 hikey=108 lovel=1 hivel=127 volume=3.8

@@ -1,0 +1,19 @@
+// trongcom: VCSL congas (CC0), standing in for the trong com
+<control> default_path=samples/trong_com/
+<global> loop_mode=one_shot polyphony=16 amp_veltrack=80
+<region> sample=Tumba_HitN_v3_rr1_Sum.flac key=36 lovel=1 hivel=64 seq_length=2 seq_position=1 volume=17.8
+<region> sample=Tumba_HitN_v3_rr2_Sum.flac key=36 lovel=1 hivel=64 seq_length=2 seq_position=2 volume=18.7
+<region> sample=Tumba_HitN_v4_rr1_Sum.flac key=36 lovel=65 hivel=127 seq_length=2 seq_position=1 volume=16.4
+<region> sample=Tumba_HitN_v4_rr2_Sum.flac key=36 lovel=65 hivel=127 seq_length=2 seq_position=2 volume=10.9
+<region> sample=Tumba_HitN_v3_rr1_Sum.flac key=37 lovel=1 hivel=64 seq_length=2 seq_position=1 volume=20.8 transpose=8 fil_type=hpf_2p cutoff=650 eq1_freq=3500 eq1_bw=2 eq1_gain=9 ampeg_hold=0.015 ampeg_decay=0.16 ampeg_sustain=0
+<region> sample=Tumba_HitN_v3_rr2_Sum.flac key=37 lovel=1 hivel=64 seq_length=2 seq_position=2 volume=21.7 transpose=8 fil_type=hpf_2p cutoff=650 eq1_freq=3500 eq1_bw=2 eq1_gain=9 ampeg_hold=0.015 ampeg_decay=0.16 ampeg_sustain=0
+<region> sample=Tumba_HitN_v4_rr1_Sum.flac key=37 lovel=65 hivel=127 seq_length=2 seq_position=1 volume=19.4 transpose=8 fil_type=hpf_2p cutoff=650 eq1_freq=3500 eq1_bw=2 eq1_gain=9 ampeg_hold=0.015 ampeg_decay=0.16 ampeg_sustain=0
+<region> sample=Tumba_HitN_v4_rr2_Sum.flac key=37 lovel=65 hivel=127 seq_length=2 seq_position=2 volume=13.9 transpose=8 fil_type=hpf_2p cutoff=650 eq1_freq=3500 eq1_bw=2 eq1_gain=9 ampeg_hold=0.015 ampeg_decay=0.16 ampeg_sustain=0
+<region> sample=Quinto_HitN_v2_rr1_Sum.flac key=38 lovel=1 hivel=64 seq_length=2 seq_position=1 volume=14.1
+<region> sample=Quinto_HitN_v2_rr2_Sum.flac key=38 lovel=1 hivel=64 seq_length=2 seq_position=2 volume=14.0
+<region> sample=Quinto_HitN_v3_rr1_Sum.flac key=38 lovel=65 hivel=127 seq_length=2 seq_position=1 volume=6.4
+<region> sample=Quinto_HitN_v3_rr2_Sum.flac key=38 lovel=65 hivel=127 seq_length=2 seq_position=2 volume=5.9
+<region> sample=Quinto_HitN_v2_rr1_Sum.flac key=39 lovel=1 hivel=64 seq_length=2 seq_position=1 volume=17.1 transpose=8 fil_type=hpf_2p cutoff=900 eq1_freq=3500 eq1_bw=2 eq1_gain=9 ampeg_hold=0.015 ampeg_decay=0.16 ampeg_sustain=0
+<region> sample=Quinto_HitN_v2_rr2_Sum.flac key=39 lovel=1 hivel=64 seq_length=2 seq_position=2 volume=17.0 transpose=8 fil_type=hpf_2p cutoff=900 eq1_freq=3500 eq1_bw=2 eq1_gain=9 ampeg_hold=0.015 ampeg_decay=0.16 ampeg_sustain=0
+<region> sample=Quinto_HitN_v3_rr1_Sum.flac key=39 lovel=65 hivel=127 seq_length=2 seq_position=1 volume=9.4 transpose=8 fil_type=hpf_2p cutoff=900 eq1_freq=3500 eq1_bw=2 eq1_gain=9 ampeg_hold=0.015 ampeg_decay=0.16 ampeg_sustain=0
+<region> sample=Quinto_HitN_v3_rr2_Sum.flac key=39 lovel=65 hivel=127 seq_length=2 seq_position=2 volume=8.9 transpose=8 fil_type=hpf_2p cutoff=900 eq1_freq=3500 eq1_bw=2 eq1_gain=9 ampeg_hold=0.015 ampeg_decay=0.16 ampeg_sustain=0
