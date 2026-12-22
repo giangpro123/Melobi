@@ -1064,44 +1064,56 @@ class _FactSide extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: AspectRatio(
-                      aspectRatio: 16 / 10,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            'assets/art/facts/${id.name}.webp',
-                            fit: BoxFit.cover,
-                            semanticLabel: region,
-                          ),
-                          Align(
-                            alignment: Alignment.bottomRight,
-                            child: Container(
-                              color: const Color(0x8C000000),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // Photo and text grow and shrink with the screen: the photo
+                // takes at most 45% of the space so the fact stays readable.
+                final photoH = math.min(
+                  box.maxWidth / 1.6,
+                  box.maxHeight * 0.45,
+                );
+                final textSize = (box.maxHeight / 14).clamp(13.0, 18.0);
+                return SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: SizedBox(
+                          height: photoH,
+                          width: double.infinity,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(
+                                'assets/art/facts/${id.name}.webp',
+                                fit: BoxFit.cover,
+                                semanticLabel: region,
                               ),
-                              child: Text(
-                                'Ảnh: ${_photoCredit[id]}',
-                                style: font(9, 500, Colors.white),
+                              Align(
+                                alignment: Alignment.bottomRight,
+                                child: Container(
+                                  color: const Color(0x8C000000),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  child: Text(
+                                    'Ảnh: ${_photoCredit[id]}',
+                                    style: font(9, 500, Colors.white),
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Text(fact, style: font(textSize, 600, t.printInk)),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(fact, style: font(17, 600, t.printInk)),
-                ],
-              ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 8),
