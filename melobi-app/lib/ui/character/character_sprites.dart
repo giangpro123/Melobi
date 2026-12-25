@@ -3,10 +3,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 
+import 'character_motion.dart' show CharacterPose;
+
 /// The three aligned images of one player (same crop box, so swapping poses
 /// does not shift anything).
 class CharacterSprites {
-  const CharacterSprites({
+  CharacterSprites({
     required this.rest,
     required this.strike,
     required this.followThrough,
@@ -15,6 +17,23 @@ class CharacterSprites {
   final ui.Image rest;
   final ui.Image strike;
   final ui.Image followThrough;
+
+  /// One shader per pose, shared by every copy of this player and never
+  /// disposed: on the web, disposing an ImageShader also disposes its image,
+  /// which would break the other copies.
+  late final Map<CharacterPose, ui.ImageShader> shaders = {
+    CharacterPose.rest: _shader(rest),
+    CharacterPose.strike: _shader(strike),
+    CharacterPose.followThrough: _shader(followThrough),
+  };
+
+  static ui.ImageShader _shader(ui.Image image) => ui.ImageShader(
+    image,
+    ui.TileMode.clamp,
+    ui.TileMode.clamp,
+    Matrix4.identity().storage,
+    filterQuality: ui.FilterQuality.medium,
+  );
 
   double get aspect => rest.width / rest.height;
 

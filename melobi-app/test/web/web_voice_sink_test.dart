@@ -58,6 +58,7 @@ void main() {
     );
     final sink = WebVoiceSink(bundle: _Served(), context: ctx);
     await sink.load();
+    await sink.allLoaded;
     var i = 1; // the first slot stays silent while the levels settle
     for (final play in slots.values) {
       final at = i++ * slot / soundRate;
