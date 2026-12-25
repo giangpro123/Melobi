@@ -3,10 +3,10 @@
     "short_name": "Melobi",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FF8772",
+    "theme_color": "#FF8772",
+    "description": "Play six traditional Vietnamese instruments with a band of friends.",
+    "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [
         {
