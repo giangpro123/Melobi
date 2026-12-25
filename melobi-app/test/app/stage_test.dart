@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, Size size) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'story.finished': true});
     final store = await SettingsStore.load();
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;

@@ -140,11 +140,11 @@ class TrungSurface extends InstrumentSurface {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 5
           ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0xFFB0321E).withValues(alpha: 0.85 * fade),
+          ..color = const Color(0xFFF2735C).withValues(alpha: 0.85 * fade),
       );
       canvas.drawPath(
         path,
-        Paint()..color = const Color(0xFFE5B62C).withValues(alpha: 0.22 * fade),
+        Paint()..color = const Color(0xFFFFC95C).withValues(alpha: 0.22 * fade),
       );
       canvas.drawCircle(
         h.at,
@@ -152,7 +152,7 @@ class TrungSurface extends InstrumentSurface {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3
-          ..color = const Color(0xFF2E2216).withValues(alpha: 0.6 * fade),
+          ..color = const Color(0xFF4E2E3D).withValues(alpha: 0.6 * fade),
       );
     }
   }

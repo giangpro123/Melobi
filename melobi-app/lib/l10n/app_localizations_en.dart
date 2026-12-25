@@ -120,6 +120,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regionGong => 'Central Highlands';
 
   @override
+  String get storyStart =>
+      'Hi there, little friend! The musicians need your help!';
+
+  @override
+  String get storyHelpBau => 'Let\'s help the đàn bầu player! Touch them!';
+
+  @override
+  String get storyHelpTranh => 'Let\'s help the đàn tranh player! Touch them!';
+
+  @override
+  String get storyHelpSao => 'Let\'s help the sáo trúc player! Touch them!';
+
+  @override
+  String get storyHelpTrung =>
+      'Let\'s help the đàn t\'rưng player! Touch them!';
+
+  @override
+  String get storyHelpTrong => 'Let\'s help the trống cơm player! Touch them!';
+
+  @override
+  String get storyHelpGong => 'Let\'s help the cồng chiêng player! Touch them!';
+
+  @override
+  String get lessonStart => 'Touch the shining spots!';
+
+  @override
+  String get lessonGood => 'Yes!';
+
+  @override
+  String get lessonOops => 'Oops, try again!';
+
+  @override
+  String get lessonInTimeOffer => 'Well done! Now shall we play it in time?';
+
+  @override
+  String get lessonInTimeStart => 'Touch when the circle closes!';
+
+  @override
+  String get lessonDone => 'All done! Up to the stage they go!';
+
+  @override
+  String get storyReplay => 'Let\'s play the song again from the start!';
+
+  @override
+  String get storyConcert => 'All six are ready! Let\'s hear the whole song!';
+
+  @override
+  String get storyFreePlay =>
+      'Now it\'s your turn! Drag the friends onto the stage!';
+
+  @override
+  String get storyWait => 'They\'re done! Let\'s help someone else!';
+
+  @override
+  String get lessonPlayInTime => 'Play in time';
+
+  @override
+  String get lessonSkipInTime => 'To the stage';
+
+  @override
+  String get storyRestart => 'Play the story again';
+
+  @override
+  String get storyRestartHint => 'The musicians need help from the start again';
+
+  @override
   String get settings => 'Settings';
 
   @override

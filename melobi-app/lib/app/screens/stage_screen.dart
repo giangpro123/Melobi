@@ -14,6 +14,9 @@ import '../../ui/stage/talking_mascot.dart';
 import '../adaptive_scaffold.dart';
 import '../backend/backend_controller.dart';
 import '../routes.dart';
+import '../settings/settings_store.dart';
+import '../story/lesson_hud.dart';
+import '../../ui/character/mascot_figure.dart';
 import '../settings/settings_scope.dart';
 import '../theme/tokens.dart';
 
@@ -49,17 +52,146 @@ class _StageScreenState extends State<StageScreen>
   final GlobalKey<TalkingMascotState> _mascot = GlobalKey();
   Timer? _greeting;
 
+  // --- Story: "help the musicians" --------------------------------------
+
+  /// Melobi's face on the stage.
+  MascotMood _mood = MascotMood.happy;
+  Timer? _moodTimer, _storyTimer;
+
+  /// What the stage was last synced to (story done set + finished).
+  String? _storySync;
+
+  /// Who just finished a lesson and walks up to the stage (a slow move).
+  InstrumentId? _walking;
+
+  SettingsStore get _settings => SettingsScope.of(context);
+  bool get _story => !_settings.storyFinished;
+
+  /// Melobi says line [key] (l10n and voice), optionally with a face.
+  void _melobi(
+    String key, {
+    MascotMood? mood,
+    Duration hold = const Duration(seconds: 3),
+  }) {
+    final l = AppLocalizations.of(context);
+    _mascot.currentState?.say(melobiLine(l, key), voice: key);
+    if (mood != null) {
+      _moodTimer?.cancel();
+      setState(() => _mood = mood);
+      _moodTimer = Timer(hold, () {
+        if (mounted) setState(() => _mood = MascotMood.happy);
+      });
+    }
+  }
+
+  static String _helpKey(InstrumentId id) => switch (id) {
+    InstrumentId.bau => 'storyHelpBau',
+    InstrumentId.tranh => 'storyHelpTranh',
+    InstrumentId.sao => 'storyHelpSao',
+    InstrumentId.trung => 'storyHelpTrung',
+    InstrumentId.trong => 'storyHelpTrong',
+    InstrumentId.gong => 'storyHelpGong',
+  };
+
+  /// Melobi asks for the next musician, who hops.
+  void _askNext() {
+    if (!mounted || !_story) return;
+    final next = _settings.storyNext;
+    if (next == null) return;
+    _melobi(_helpKey(next), mood: MascotMood.surprised);
+    if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      _hop.forward(from: 0);
+    }
+  }
+
+  /// In the story the stage holds exactly the musicians already helped.
+  void _syncStoryStage() {
+    if (_ctl == null) return;
+    final key = '${_settings.storyFinished}:${_settings.storyDoneSet}';
+    if (key == _storySync) return;
+    _storySync = key;
+    if (!_story) return;
+    final done = _settings.storyDoneSet;
+    // Not during this build: moving players notifies the backend scope.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final id in InstrumentId.values) {
+        if (_stage.contains(id) != done.contains(id)) {
+          _setOnStage(id, done.contains(id));
+        }
+      }
+    });
+  }
+
+  Future<void> _openPlayer(InstrumentId id) async {
+    final s = _settings;
+    if (!_story || s.storyDone(id)) {
+      Navigator.pushNamed(context, Routes.instrument(id));
+      return;
+    }
+    _storyTimer?.cancel();
+    if (_playing) _ctl?.setBandPlaying(false);
+    final result = await Navigator.pushNamed<Object?>(
+      context,
+      Routes.lesson(id),
+    );
+    if (!mounted || result is! int) return;
+    await s.completeStory(id, result);
+    if (!mounted) return;
+    // Back on the stage: the musician walks up, then the band plays the
+    // song again from the beginning with the new part.
+    setState(() => _walking = id);
+    _setOnStage(id, true);
+    final all = s.storyDoneSet.length == InstrumentId.values.length;
+    _storyTimer = Timer(const Duration(milliseconds: 1100), () {
+      if (!mounted) return;
+      setState(() => _walking = null);
+      final c = _ctl;
+      c?.setBandPlaying(false);
+      c?.setBandPlaying(true);
+      if (all) {
+        _melobi(
+          'storyConcert',
+          mood: MascotMood.cheer,
+          hold: const Duration(seconds: 6),
+        );
+        // The concert: the whole song a few times, then free play.
+        _storyTimer = Timer(const Duration(seconds: 16), () async {
+          if (!mounted) return;
+          await _settings.finishStory();
+          if (!mounted) return;
+          _melobi(
+            'storyFreePlay',
+            mood: MascotMood.love,
+            hold: const Duration(seconds: 5),
+          );
+        });
+      } else {
+        _melobi('storyReplay', mood: MascotMood.cheer);
+        _storyTimer = Timer(const Duration(seconds: 8), _askNext);
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     // Melobi says hello shortly after the stage appears.
     _greeting = Timer(const Duration(milliseconds: 700), () {
       final m = _mascot.currentState;
-      if (m != null && mounted) {
+      if (m == null || !mounted) return;
+      if (_story) {
+        _melobi(
+          _settings.storyDoneSet.isEmpty ? 'storyStart' : 'storyReplay',
+          mood: MascotMood.happy,
+        );
+        _storyTimer = Timer(const Duration(seconds: 4), _askNext);
+      } else {
         m.say(AppLocalizations.of(context).mascotHello, voice: 'mascotHello');
       }
     });
   }
+
   StreamSubscription<BackendEvent>? _events;
 
   InstrumentId? _dragId;
@@ -80,6 +212,7 @@ class _StageScreenState extends State<StageScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final backend = BackendScope.maybeOf(context)?.backend;
+    _syncStoryStage();
     if (!identical(backend, _listening)) {
       _events?.cancel();
       _listening = backend;
@@ -100,6 +233,8 @@ class _StageScreenState extends State<StageScreen>
   @override
   void dispose() {
     _greeting?.cancel();
+    _storyTimer?.cancel();
+    _moodTimer?.cancel();
     _events?.cancel();
     _steps.close();
     for (final c in _chars.values) {
@@ -125,8 +260,14 @@ class _StageScreenState extends State<StageScreen>
   void _toggleBand() {
     final on = !_playing;
     if (on && _stage.isEmpty) {
-      _mascot.currentState
-          ?.say(AppLocalizations.of(context).mascotDrag, voice: 'mascotDrag');
+      if (_story) {
+        _askNext();
+        return;
+      }
+      _mascot.currentState?.say(
+        AppLocalizations.of(context).mascotDrag,
+        voice: 'mascotDrag',
+      );
       if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
         _hop.forward(from: 0);
       }
@@ -155,144 +296,170 @@ class _StageScreenState extends State<StageScreen>
     return LandscapeLock(
       child: Material(
         color: t.paper,
-        child: LayoutBuilder(builder: (context, box) {
-          final insets = MediaQuery.paddingOf(context);
-          final lay = StageLayout(box.biggest, insets: insets);
-          final dragOverStage =
-              _dragId != null && lay.isOnStage(_dragPos);
-          return Semantics(
-            label: l.stageTitle,
-            hint: l.stageHint,
-            explicitChildNodes: true,
-            child: Stack(
-              key: _stackKey,
-              clipBehavior: Clip.hardEdge,
-              children: [
-                // Paper ground.
-                const Positioned.fill(
-                  child: Image(
-                    image: ExactAssetImage('assets/art/stage/paper.webp', scale: 2),
-                    repeat: ImageRepeat.repeat,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                // The printed theatre.
-                Positioned.fromRect(
-                  rect: lay.plateRect,
-                  child: const Image(
-                    image: AssetImage('assets/art/stage/backdrop.webp'),
-                    fit: BoxFit.fill,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                // Lotus corners, behind the waiting row.
-                Positioned(
-                  left: 0,
-                  bottom: 0,
-                  height: lay.lotusHeight,
-                  child: const _Lotus(),
-                ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  height: lay.lotusHeight,
-                  child: Transform.flip(flipX: true, child: const _Lotus()),
-                ),
-                // Title scroll.
-                Positioned.fromRect(
-                  rect: lay.scrollRect,
-                  child: _TitleScroll(text: l.appName),
-                ),
-                // Where the dragged player will land.
-                if (dragOverStage)
-                  _spot(lay, lay.stageFeet(_dragId!), lay.stagePlayerHeight),
-                // Ghosts in the waiting row for the players on stage.
-                for (final id in InstrumentId.values)
-                  if (stage.contains(id) || _dragId == id)
-                    _place(
-                      feet: lay.waitFeet(id),
-                      height: lay.waitPlayerHeight,
-                      width: lay.waitSpacing,
-                      child: _Ghost(id: id, color: t.printInk),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final insets = MediaQuery.paddingOf(context);
+            final lay = StageLayout(box.biggest, insets: insets);
+            final dragOverStage = _dragId != null && lay.isOnStage(_dragPos);
+            return Semantics(
+              label: l.stageTitle,
+              hint: l.stageHint,
+              explicitChildNodes: true,
+              child: Stack(
+                key: _stackKey,
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  // The painted pavilion and its deck.
+                  Positioned.fromRect(
+                    rect: lay.plateRect,
+                    child: const Image(
+                      image: AssetImage('assets/art/stage/backdrop.webp'),
+                      fit: BoxFit.fill,
+                      excludeFromSemantics: true,
                     ),
-                // Players, back row (stage) first.
-                for (final id in StageLayout.stageOrder)
-                  if (stage.contains(id))
-                    _player(lay, id, onStage: true, playing: playing,
-                        tempo: tempo, l: l),
-                for (final id in InstrumentId.values)
-                  if (!stage.contains(id))
-                    _player(lay, id, onStage: false, playing: false,
-                        tempo: tempo, l: l),
-                // Which pattern each player on the stage plays.
-                for (final id in StageLayout.stageOrder)
-                  if (stage.contains(id) && _dragId != id)
-                    _patternSeal(lay, id, l),
-                // The play seal.
-                Positioned(
-                  left: lay.sealCenter.dx - lay.sealDiameter / 2,
-                  top: lay.sealCenter.dy - lay.sealDiameter / 2,
-                  child: PlaySeal(
-                    key: const Key('band-toggle'),
-                    diameter: lay.sealDiameter,
-                    playing: playing,
-                    label: playing ? l.bandStop : l.bandPlay,
-                    onPressed: _toggleBand,
                   ),
-                ),
-                // Mascot, bottom right.
-                Positioned(
-                  right: insets.right + box.maxWidth * 0.015,
-                  bottom: math.max(insets.bottom, box.maxHeight * 0.02),
-                  child: TalkingMascot(
-                    key: _mascot,
-                    height: lay.mascotHeight,
-                    name: l.mascotName,
-                    lines: [
-                      ('mascotHello', l.mascotHello),
-                      ('mascotDrag', l.mascotDrag),
-                      ('mascotPlay', l.mascotPlay),
-                      ('mascotTouch', l.mascotTouch),
-                    ],
-                  ),
-                ),
-                // Settings, top right on the curtain.
-                Positioned(
-                  top: insets.top + 10,
-                  right: insets.right + 12,
-                  child: _SettingsSeal(
-                    tooltip: l.settings,
-                    onPressed: () =>
-                        Navigator.pushNamed(context, Routes.settings),
-                  ),
-                ),
-                // The player being dragged, under the finger.
-                if (_dragId != null)
-                  _place(
-                    follow: true,
-                    feet: _dragFeet(lay),
-                    height: _dragHeight(lay),
-                    width: lay.waitSpacing,
-                    child: IgnorePointer(
-                      child: Transform.scale(
-                        scale: 1.06,
-                        alignment: Alignment.bottomCenter,
-                        child: _Figure(
-                          id: _dragId!,
-                          shadow: t.printInk.withValues(alpha: 0.18),
-                          child: AnimatedCharacter(
-                            id: _dragId!.name,
-                            controller: _chars[_dragId!],
-                            bpm: tempo,
-                          ),
+                  // A soft shade under the deck's front edge, so the waiting
+                  // row reads as the ground in front of the stage.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: lay.stageHeight,
+                    height: 18,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            t.printInk.withValues(alpha: 0.16),
+                            t.printInk.withValues(alpha: 0),
+                          ],
                         ),
                       ),
                     ),
                   ),
-              ],
-            ),
-          );
-        }),
+                  // Story: a bouncing arrow over the musician to help next.
+                  if (_story && _settings.storyNext != null && _dragId == null)
+                    _NextPointer(
+                      feet: lay.waitFeet(_settings.storyNext!),
+                      height: lay.waitPlayerHeight,
+                    ),
+                  // The logo.
+                  Positioned.fromRect(
+                    rect: lay.scrollRect,
+                    child: _TitleScroll(text: l.appName),
+                  ),
+                  // Where the dragged player will land.
+                  if (dragOverStage)
+                    _spot(lay, lay.stageFeet(_dragId!), lay.stagePlayerHeight),
+                  // Ghosts in the waiting row for the players on stage.
+                  for (final id in InstrumentId.values)
+                    if (stage.contains(id) || _dragId == id)
+                      _place(
+                        feet: lay.waitFeet(id),
+                        height: lay.waitPlayerHeight,
+                        width: lay.waitSpacing,
+                        child: _Ghost(id: id, color: t.printInk),
+                      ),
+                  // Players, back row (stage) first.
+                  for (final id in StageLayout.stageOrder)
+                    if (stage.contains(id))
+                      _player(
+                        lay,
+                        id,
+                        onStage: true,
+                        playing: playing,
+                        tempo: tempo,
+                        l: l,
+                      ),
+                  for (final id in InstrumentId.values)
+                    if (!stage.contains(id))
+                      _player(
+                        lay,
+                        id,
+                        onStage: false,
+                        playing: false,
+                        tempo: tempo,
+                        l: l,
+                      ),
+                  // Which pattern each player on the stage plays.
+                  for (final id in StageLayout.stageOrder)
+                    if (stage.contains(id) && _dragId != id)
+                      _patternSeal(lay, id, l),
+                  // The play seal.
+                  Positioned(
+                    left: lay.sealCenter.dx - lay.sealDiameter / 2,
+                    top: lay.sealCenter.dy - lay.sealDiameter / 2,
+                    child: PlaySeal(
+                      key: const Key('band-toggle'),
+                      diameter: lay.sealDiameter,
+                      playing: playing,
+                      label: playing ? l.bandStop : l.bandPlay,
+                      onPressed: _toggleBand,
+                    ),
+                  ),
+                  // Mascot, bottom right.
+                  Positioned(
+                    right: insets.right + box.maxWidth * 0.015,
+                    bottom: math.max(insets.bottom, box.maxHeight * 0.02),
+                    child: TalkingMascot(
+                      key: _mascot,
+                      height: lay.mascotHeight,
+                      name: l.mascotName,
+                      mood: _mood,
+                      lines: _story && _settings.storyNext != null
+                          ? [
+                              (
+                                _helpKey(_settings.storyNext!),
+                                melobiLine(l, _helpKey(_settings.storyNext!)),
+                              ),
+                            ]
+                          : [
+                              ('mascotHello', l.mascotHello),
+                              ('mascotDrag', l.mascotDrag),
+                              ('mascotPlay', l.mascotPlay),
+                              ('mascotTouch', l.mascotTouch),
+                            ],
+                    ),
+                  ),
+                  // Settings, top right on the curtain.
+                  Positioned(
+                    top: insets.top + 10,
+                    right: insets.right + 12,
+                    child: _SettingsSeal(
+                      tooltip: l.settings,
+                      onPressed: () =>
+                          Navigator.pushNamed(context, Routes.settings),
+                    ),
+                  ),
+                  // The player being dragged, under the finger.
+                  if (_dragId != null)
+                    _place(
+                      follow: true,
+                      feet: _dragFeet(lay),
+                      height: _dragHeight(lay),
+                      width: lay.waitSpacing,
+                      child: IgnorePointer(
+                        child: Transform.scale(
+                          scale: 1.06,
+                          alignment: Alignment.bottomCenter,
+                          child: _Figure(
+                            id: _dragId!,
+                            shadow: t.printInk.withValues(alpha: 0.18),
+                            child: AnimatedCharacter(
+                              id: _dragId!.name,
+                              controller: _chars[_dragId!],
+                              bpm: tempo,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -309,7 +476,8 @@ class _StageScreenState extends State<StageScreen>
     final land = _landing?.id == id ? _landing : null;
     final feet = land?.feet ?? (onStage ? lay.stageFeet(id) : lay.waitFeet(id));
     final height =
-        land?.height ?? (onStage ? lay.stagePlayerHeight : lay.waitPlayerHeight);
+        land?.height ??
+        (onStage ? lay.stagePlayerHeight : lay.waitPlayerHeight);
     final width = onStage ? lay.stageSpacing : lay.waitSpacing;
     final name = instrumentNames[id]!;
     Widget figure = _Figure(
@@ -323,13 +491,17 @@ class _StageScreenState extends State<StageScreen>
         bpm: tempo,
       ),
     );
-    if (!onStage) figure = _Hop(hop: _hop, lift: height * 0.08, child: figure);
+    final next = _story ? _settings.storyNext : null;
+    if (!onStage && (next == null || next == id)) {
+      figure = _Hop(hop: _hop, lift: height * 0.08, child: figure);
+    }
     // While dragged, the player stays in the tree (it owns the gesture) but
     // is hidden; the copy under the finger is drawn on top.
     if (_dragId == id) figure = Opacity(opacity: 0, child: figure);
     return _place(
       key: ValueKey('slot-${id.name}'),
       jump: land != null,
+      slow: _walking == id,
       feet: feet,
       height: height,
       width: width,
@@ -339,21 +511,27 @@ class _StageScreenState extends State<StageScreen>
         value: onStage ? l.onStage : null,
         hint: l.openInstrument,
         customSemanticsActions: {
-          CustomSemanticsAction(label: onStage ? l.leaveBand : l.joinBand):
-              () => _setOnStage(id, !onStage),
+          CustomSemanticsAction(
+            label: onStage ? l.leaveBand : l.joinBand,
+          ): () =>
+              _setOnStage(id, !onStage),
         },
         child: GestureDetector(
           key: Key('player-${id.name}'),
           behavior: HitTestBehavior.opaque,
-          onTap: () => Navigator.pushNamed(context, Routes.instrument(id)),
-          onPanStart: (d) => setState(() {
-            _dragId = id;
-            _dragPos = _local(d.globalPosition);
-          }),
-          onPanUpdate: (d) =>
-              setState(() => _dragPos = _local(d.globalPosition)),
-          onPanEnd: (_) => _drop(lay),
-          onPanCancel: () => setState(() => _dragId = null),
+          onTap: () => _openPlayer(id),
+          // In the story the musicians go up by being helped, not dragged.
+          onPanStart: _story
+              ? null
+              : (d) => setState(() {
+                  _dragId = id;
+                  _dragPos = _local(d.globalPosition);
+                }),
+          onPanUpdate: _story
+              ? null
+              : (d) => setState(() => _dragPos = _local(d.globalPosition)),
+          onPanEnd: _story ? null : (_) => _drop(lay),
+          onPanCancel: _story ? null : () => setState(() => _dragId = null),
           child: figure,
         ),
       ),
@@ -392,10 +570,12 @@ class _StageScreenState extends State<StageScreen>
           if (c != null) {
             c.cycleSource(id);
           } else {
-            setState(() => _localSources[id] = switch (source) {
-                  LoopSource.a => LoopSource.b,
-                  _ => LoopSource.a,
-                });
+            setState(
+              () => _localSources[id] = switch (source) {
+                LoopSource.a => LoopSource.b,
+                _ => LoopSource.a,
+              },
+            );
           }
         },
       ),
@@ -419,9 +599,8 @@ class _StageScreenState extends State<StageScreen>
   Offset _dragFeet(StageLayout lay) =>
       _dragPos + Offset(0, lay.stagePlayerHeight * 0.45);
 
-  double _dragHeight(StageLayout lay) => lay.isOnStage(_dragPos)
-      ? lay.stagePlayerHeight
-      : lay.waitPlayerHeight;
+  double _dragHeight(StageLayout lay) =>
+      lay.isOnStage(_dragPos) ? lay.stagePlayerHeight : lay.waitPlayerHeight;
 
   /// Places [child] in a box whose bottom centre is [feet]. The touch box is
   /// [width] wide so neighbours do not steal each other's touches; the
@@ -429,6 +608,7 @@ class _StageScreenState extends State<StageScreen>
   Widget _place({
     Key? key,
     bool jump = false,
+    bool slow = false,
     bool follow = false,
     required Offset feet,
     required double height,
@@ -453,8 +633,10 @@ class _StageScreenState extends State<StageScreen>
     }
     return AnimatedPositioned(
       key: key,
-      duration: jump ? Duration.zero : const Duration(milliseconds: 320),
-      curve: Curves.easeOutBack,
+      duration: jump
+          ? Duration.zero
+          : Duration(milliseconds: slow ? 1000 : 320),
+      curve: slow ? Curves.easeInOutCubic : Curves.easeOutBack,
       left: feet.dx - w / 2,
       top: feet.dy - height,
       width: w,
@@ -475,9 +657,7 @@ class _StageScreenState extends State<StageScreen>
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: t.hoe.withValues(alpha: 0.55),
-            shape: OvalBorder(
-              side: BorderSide(color: t.printInk, width: 2.5),
-            ),
+            shape: OvalBorder(side: BorderSide(color: t.printInk, width: 2.5)),
           ),
         ),
       ),
@@ -494,30 +674,32 @@ class _Figure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final h = box.maxHeight;
-      return Stack(
-        alignment: Alignment.bottomCenter,
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            bottom: -h * 0.03,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              width: h * 0.62,
-              height: h * 0.11,
-              decoration: ShapeDecoration(
-                color: shadow,
-                shape: const OvalBorder(),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final h = box.maxHeight;
+        return Stack(
+          alignment: Alignment.bottomCenter,
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              bottom: -h * 0.03,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: h * 0.62,
+                height: h * 0.11,
+                decoration: ShapeDecoration(
+                  color: shadow,
+                  shape: const OvalBorder(),
+                ),
               ),
             ),
-          ),
-          Positioned.fill(
-            child: Align(alignment: Alignment.bottomCenter, child: child),
-          ),
-        ],
-      );
-    });
+            Positioned.fill(
+              child: Align(alignment: Alignment.bottomCenter, child: child),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -543,72 +725,22 @@ class _Ghost extends StatelessWidget {
   }
 }
 
-class _Lotus extends StatelessWidget {
-  const _Lotus();
-
-  @override
-  Widget build(BuildContext context) => const Image(
-        image: AssetImage('assets/art/stage/lotus.webp'),
-        fit: BoxFit.fitHeight,
-        excludeFromSemantics: true,
-      );
-}
-
-/// The Melobi wordmark on the hanging scroll.
+/// The Melobi logo, cut out with a white die-cut edge like the players'
+/// stickers, straight on the painting.
 class _TitleScroll extends StatelessWidget {
   const _TitleScroll({required this.text});
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final colours = [t.sonRed, t.leaf, t.sonRed, t.hoe, t.leaf, t.hoe];
-    return LayoutBuilder(builder: (context, box) {
-      final size = box.maxHeight * 0.52;
-      TextStyle style(Color c, {Paint? fg}) => TextStyle(
-            fontFamily: MelobiTokens.displayFont,
-            fontVariations: MelobiTokens.displayWeight(800),
-            fontSize: size,
-            height: 1.0,
-            color: fg == null ? c : null,
-            foreground: fg,
-          );
-      final spans = [
-        for (var i = 0; i < text.length; i++)
-          TextSpan(text: text[i], style: style(colours[i % colours.length])),
-      ];
-      final outline = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(2, size * 0.07)
-        ..strokeJoin = StrokeJoin.round
-        ..color = t.printInk;
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          const Image(
-            image: AssetImage('assets/art/stage/scroll.webp'),
-            fit: BoxFit.fill,
-            excludeFromSemantics: true,
-          ),
-          Padding(
-            padding: EdgeInsets.only(bottom: box.maxHeight * 0.1),
-            child: Center(
-              child: Semantics(
-                header: true,
-                child: Stack(children: [
-                  Text(text,
-                      style: style(t.printInk, fg: outline),
-                      semanticsLabel: ''),
-                  Text.rich(TextSpan(children: spans),
-                      semanticsLabel: text),
-                ]),
-              ),
-            ),
-          ),
-        ],
-      );
-    });
-  }
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    label: text,
+    excludeSemantics: true,
+    child: const Image(
+      image: AssetImage('assets/art/stage/logo.webp'),
+      fit: BoxFit.contain,
+    ),
+  );
 }
 
 /// Settings: a small hòe-yellow seal on the curtain. Adults go on to the
@@ -658,6 +790,78 @@ class _Hop extends StatelessWidget {
         final y = v == 0 || v == 1 ? 0.0 : math.sin(v * math.pi * 2).abs();
         return Transform.translate(offset: Offset(0, -y * lift), child: child);
       },
+    );
+  }
+}
+
+/// The arrow that bounces over the musician Melobi asks the child to help.
+class _NextPointer extends StatefulWidget {
+  const _NextPointer({required this.feet, required this.height});
+  final Offset feet;
+  final double height;
+
+  @override
+  State<_NextPointer> createState() => _NextPointerState();
+}
+
+class _NextPointerState extends State<_NextPointer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    const d = 46.0;
+    return AnimatedPositioned(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+      left: widget.feet.dx - d / 2,
+      top: widget.feet.dy - widget.height - d - 4,
+      width: d,
+      height: d,
+      child: IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, child) => Transform.translate(
+            offset: Offset(0, -10 * Curves.easeInOut.transform(_c.value)),
+            child: child,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: t.sonRed,
+              shape: BoxShape.circle,
+              border: Border.all(color: t.white, width: 3),
+              boxShadow: [
+                BoxShadow(
+                  color: t.printInk.withValues(alpha: 0.25),
+                  blurRadius: 6,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Icon(Icons.arrow_downward_rounded, color: t.white, size: 28),
+          ),
+        ),
+      ),
     );
   }
 }

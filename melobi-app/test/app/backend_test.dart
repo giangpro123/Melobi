@@ -69,7 +69,8 @@ class Harness {
   late final BackendController controller;
 
   static Future<Harness> create([Map<String, Object> prefs = const {}]) async {
-    SharedPreferences.setMockInitialValues(prefs);
+    // Free play (the story already done) unless a test says otherwise.
+    SharedPreferences.setMockInitialValues({'story.finished': true, ...prefs});
     return Harness(await SettingsStore.load());
   }
 

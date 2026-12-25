@@ -127,19 +127,15 @@ class _InstrumentCardScreenState extends State<InstrumentCardScreen> {
             children: [
               const Positioned.fill(
                 child: Image(
-                  image: ExactAssetImage('assets/art/stage/paper.webp',
-                      scale: 2),
-                  repeat: ImageRepeat.repeat,
-                  excludeFromSemantics: true,
-                ),
-              ),
-              const Positioned.fill(
-                child: Image(
                   image: AssetImage('assets/art/stage/pond.webp'),
                   fit: BoxFit.cover,
                   alignment: Alignment.bottomCenter,
                   excludeFromSemantics: true,
                 ),
+              ),
+              // A light cream wash: the instrument, not the pond, is the subject.
+              Positioned.fill(
+                child: ColoredBox(color: t.paper.withValues(alpha: 0.35)),
               ),
               // The instrument, framed like a print on the left.
               Positioned(
@@ -250,7 +246,7 @@ class _PrintFrame extends StatelessWidget {
       decoration: BoxDecoration(
         color: t.paper.withValues(alpha: 0.92),
         border: Border.all(color: t.printInk, width: 4),
-        boxShadow: [BoxShadow(color: t.sonRed, offset: const Offset(8, 8))],
+        boxShadow: [BoxShadow(color: t.printInk.withValues(alpha: 0.18), offset: const Offset(0, 8), blurRadius: 18)],
       ),
       child: Padding(
         padding: const EdgeInsets.all(6),
@@ -323,7 +319,7 @@ class _FactPanel extends StatelessWidget {
         color: t.paper,
         border: Border.all(color: t.printInk, width: 3),
         borderRadius: BorderRadius.circular(t.radiusSm),
-        boxShadow: [BoxShadow(color: t.hoe, offset: const Offset(5, 5))],
+        boxShadow: [BoxShadow(color: t.printInk.withValues(alpha: 0.14), offset: const Offset(0, 5), blurRadius: 12)],
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(t.spaceMd, t.spaceSm, t.spaceSm, t.spaceSm),

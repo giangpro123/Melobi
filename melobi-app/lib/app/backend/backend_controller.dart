@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 
 import '../../core/audio/instrument_assets.dart' show LoadProgress;
@@ -216,7 +217,9 @@ class BackendController extends ChangeNotifier with WidgetsBindingObserver {
   /// Runs one change at a time: UDP 7401 must be free before the next bind.
   void _syncMax() {
     final raw = settings.maxHost;
-    final host = InternetAddress.tryParse(raw) == null ? '' : raw;
+    // No Max link in the browser: it cannot open UDP sockets.
+    final host =
+        kIsWeb || InternetAddress.tryParse(raw) == null ? '' : raw;
     if (host == _maxHost) return;
     _maxHost = host;
     _maxOp = (_maxOp ?? Future<void>.value())

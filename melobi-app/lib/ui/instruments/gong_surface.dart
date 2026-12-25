@@ -120,10 +120,10 @@ class GongSurface extends InstrumentSurface {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 5 * fade + 1
             ..color = (k == 0
-                    ? const Color(0xFFE5B62C)
+                    ? const Color(0xFFFFC95C)
                     : k == 1
-                        ? const Color(0xFFB0321E)
-                        : const Color(0xFF2E2216))
+                        ? const Color(0xFFF2735C)
+                        : const Color(0xFF4E2E3D))
                 .withValues(alpha: 0.8 * fade),
         );
       }

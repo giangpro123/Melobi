@@ -131,14 +131,15 @@ class _SealPainter extends CustomPainter {
     final ink = tokens.printInk;
     final line = math.max(2.0, r * 0.035);
 
-    // Off-register hòe yellow block under everything.
-    canvas.drawCircle(
-      c + Offset(-r * 0.035, r * 0.045),
-      r * 0.97,
-      Paint()..color = tokens.hoe,
+    // A soft shadow, like a sticker lifted off the page.
+    canvas.drawShadow(
+      Path()..addOval(Rect.fromCircle(center: c, radius: r * 0.95)),
+      ink.withValues(alpha: 0.6),
+      r * 0.06,
+      false,
     );
-    // Paper ring with the carved petals.
-    canvas.drawCircle(c, r * 0.95, Paint()..color = tokens.paper);
+    // White sticker rim with a ring of coloured beads.
+    canvas.drawCircle(c, r * 0.95, Paint()..color = tokens.white);
     canvas.drawCircle(
       c,
       r * 0.95,
@@ -157,7 +158,7 @@ class _SealPainter extends CustomPainter {
       final a = (i / n + turn) * 2 * math.pi;
       final p = c + Offset(math.cos(a), math.sin(a)) * r * 0.835;
       final rect = Rect.fromCenter(center: p, width: r * 0.13, height: r * 0.13);
-      canvas.drawOval(rect, i.isEven ? petal : (Paint()..color = tokens.sonRed));
+      canvas.drawOval(rect, i.isEven ? (Paint()..color = tokens.hoe) : petal);
       canvas.drawOval(rect, petalLine);
     }
     // Red seal.

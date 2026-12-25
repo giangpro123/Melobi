@@ -50,7 +50,7 @@ class NameCartouche extends StatelessWidget {
         color: t.paper,
         border: Border.all(color: t.printInk, width: 3),
         borderRadius: BorderRadius.circular(t.radiusSm),
-        boxShadow: [BoxShadow(color: t.sonRed, offset: const Offset(4, 4))],
+        boxShadow: [BoxShadow(color: t.printInk.withValues(alpha: 0.18), offset: const Offset(0, 4), blurRadius: 8)],
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: t.spaceLg, vertical: 2),

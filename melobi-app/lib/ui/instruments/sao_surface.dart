@@ -82,7 +82,7 @@ class SaoSurface extends InstrumentSurface {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 4
-          ..color = const Color(0xFFB0321E)
+          ..color = const Color(0xFFF2735C)
               .withValues(alpha: (1 - age / 1.2).clamp(0.0, 1.0) * 0.8),
       );
     }

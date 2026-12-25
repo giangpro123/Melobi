@@ -5,9 +5,11 @@ import '../../core/backend.dart';
 
 /// Where everything on the stage screen goes, for one screen size.
 ///
-/// The backdrop is a wide woodblock print (`assets/art/stage/backdrop.webp`,
-/// 1536x656). It covers the stage band, anchored to its bottom edge so the
-/// floor and the carved border are always whole; only sky is cropped. All
+/// The backdrop is a wide painting of a water-puppet pavilion (thủy đình) on a
+/// lotus pond with a wooden deck in front (`assets/art/stage/backdrop.webp`,
+/// 1536x656; the deck's top edge is at y 550). It covers the stage band,
+/// anchored to its bottom edge so the deck is always whole; only sky is
+/// cropped. All
 /// stage positions are taken from known points of that print, so players
 /// stand on the floor at every aspect ratio.
 class StageLayout {
@@ -41,7 +43,7 @@ class StageLayout {
       _stageX[stageOrder[i]] = x;
     }
 
-    // Waiting row: six fixed spots between the lotus corners, the mascot at
+    // Waiting row: six fixed spots below the stage, the mascot at
     // the right.
     mascotHeight = h * 0.30;
     final rowLeft = insets.left + w * 0.06;
@@ -67,13 +69,12 @@ class StageLayout {
       scrollW,
       scrollW / 3,
     );
-    lotusHeight = h * 0.30;
   }
 
   /// Size of the backdrop print in pixels.
   static const double plateWidth = 1536, plateHeight = 656;
-  static const double _feetOnFloor = 540; // y where players stand
-  static const double _floorLeft = 150, _floorRight = 1386;
+  static const double _feetOnFloor = 614; // y where players stand, on the deck
+  static const double _floorLeft = 110, _floorRight = 1426;
 
   /// Left to right on the stage; the seal sits between bầu and tranh.
   static const List<InstrumentId> stageOrder = [
@@ -98,7 +99,6 @@ class StageLayout {
   late final double mascotHeight;
   late final double waitSpacing, waitFeetY, waitPlayerHeight;
   late final Rect scrollRect;
-  late final double lotusHeight;
 
   final Map<InstrumentId, double> _stageX = {};
   final Map<InstrumentId, double> _waitX = {};

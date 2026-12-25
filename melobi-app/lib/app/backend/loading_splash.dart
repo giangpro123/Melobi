@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/backend.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/character/mascot_figure.dart';
 import '../theme/tokens.dart';
@@ -17,7 +16,8 @@ class LoadingSplash extends StatelessWidget {
   final double? progress;
 
   /// Same as the native splash (`tool/make_branding.sh`).
-  static final Color background = MelobiTokens.fields[InstrumentId.gong]!;
+  /// The mascot's coral, as in the app icon and the native splash.
+  static const Color background = Color(0xFFFF8772);
   static const double mascotHeight = 160;
 
   @override
@@ -31,7 +31,9 @@ class LoadingSplash extends StatelessWidget {
       child: LayoutBuilder(builder: (context, box) {
         final belowMascot = box.maxHeight / 2 + mascotHeight / 2 + t.spaceMd;
         return Stack(children: [
-          Center(child: MascotFigure(height: mascotHeight)),
+          Center(
+            child: MascotFigure(height: mascotHeight, color: const Color(0xFFFFFFFF)),
+          ),
           Positioned(
             top: belowMascot,
             left: 0,

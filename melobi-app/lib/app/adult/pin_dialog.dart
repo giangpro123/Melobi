@@ -88,7 +88,7 @@ class _PinDialogState extends State<PinDialog> {
               child: Text(
                 _error ?? '',
                 key: const Key('pin-error'),
-                style: const TextStyle(color: Color(0xFFC8321F)),
+                style: const TextStyle(color: Color(0xFFC2412B)),
               ),
             ),
             Wrap(
