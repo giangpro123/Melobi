@@ -58,23 +58,35 @@ class StageLayout {
       _waitX[id] = rowLeft + waitSpacing * (id.index + 0.5);
     }
 
-    // Title scroll, top centre, kept clear of the seal.
-    final double scrollW = math.min(
-      w * 0.34,
-      3 * math.max(36.0, sealCenter.dy - sealDiameter / 2 - insets.top - 10),
+    // The logo: top centre above the pavilion, kept clear of the seal. On wide
+    // screens the roof reaches up there and hides the dark letters, so the logo
+    // gets smaller and moves into the open sky to the right of it.
+    final logoH = math.min(
+      w * 0.10,
+      math.max(36.0, sealCenter.dy - sealDiameter / 2 - insets.top - 10),
     );
-    scrollRect = Rect.fromLTWH(
-      (w - scrollW) / 2,
-      insets.top + 4,
-      scrollW,
-      scrollW / 3,
-    );
+    final top = insets.top + 6;
+    if (top + logoH <= _py(_roofTop)) {
+      final logoW = logoH * _logoAspect;
+      scrollRect = Rect.fromLTWH((w - logoW) / 2, top, logoW, logoH);
+    } else {
+      final small = math.max(36.0, logoH * 0.66);
+      scrollRect = Rect.fromLTWH(
+        _px(_skyLeft),
+        top + 6,
+        small * _logoAspect,
+        small,
+      );
+    }
   }
 
   /// Size of the backdrop print in pixels.
   static const double plateWidth = 1536, plateHeight = 656;
   static const double _feetOnFloor = 614; // y where players stand, on the deck
   static const double _floorLeft = 110, _floorRight = 1426;
+  static const double _roofTop = 190; // tip of the pavilion's roof
+  static const double _skyLeft = 1025; // open sky right of the roof
+  static const double _logoAspect = 1000 / 427;
 
   /// Left to right on the stage; the seal sits between bầu and tranh.
   static const List<InstrumentId> stageOrder = [
