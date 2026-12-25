@@ -18,11 +18,6 @@ class CharacterPainter extends CustomPainter {
     required Listenable repaint,
     this.warp = true,
   }) : super(repaint: repaint) {
-    _shaders = {
-      CharacterPose.rest: _shader(sprites.rest),
-      CharacterPose.strike: _shader(sprites.strike),
-      CharacterPose.followThrough: _shader(sprites.followThrough),
-    };
     final w = sprites.rest.width.toDouble();
     final h = sprites.rest.height.toDouble();
     var k = 0;
@@ -56,19 +51,10 @@ class CharacterPainter extends CustomPainter {
   final CharacterFrame Function() frameOf;
   final bool warp;
 
-  late final Map<CharacterPose, ui.ImageShader> _shaders;
   final Float32List _pos = Float32List((grid + 1) * (grid + 1) * 2);
   final Float32List _tex = Float32List((grid + 1) * (grid + 1) * 2);
   final Uint16List _idx = Uint16List(grid * grid * 6);
   final Paint _paint = Paint()..filterQuality = FilterQuality.medium;
-
-  static ui.ImageShader _shader(ui.Image image) => ui.ImageShader(
-    image,
-    TileMode.clamp,
-    TileMode.clamp,
-    Matrix4.identity().storage,
-    filterQuality: FilterQuality.medium,
-  );
 
   /// Where the undeformed image lands: bottom-centre aligned, contained,
   /// leaving a little headroom for the hop.
@@ -88,7 +74,7 @@ class CharacterPainter extends CustomPainter {
     if (size.isEmpty) return;
     final f = frameOf();
     final r = fit(size);
-    final paint = _paint..shader = _shaders[f.pose];
+    final paint = _paint..shader = sprites.shaders[f.pose];
 
     if (!warp) {
       final src = Rect.fromLTWH(
@@ -135,12 +121,6 @@ class CharacterPainter extends CustomPainter {
     );
     canvas.drawVertices(vertices, BlendMode.srcOver, paint);
     vertices.dispose();
-  }
-
-  void dispose() {
-    for (final s in _shaders.values) {
-      s.dispose();
-    }
   }
 
   @override

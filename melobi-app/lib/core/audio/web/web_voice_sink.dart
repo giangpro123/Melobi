@@ -112,10 +112,15 @@ class WebVoiceSink implements VoiceSink, MascotVoice {
     _clickHi = _beep(1800, 0.045, 0.5);
     _clickLo = _beep(1100, 0.04, 0.35);
 
-    // Parse every instrument, then fetch and decode all their samples.
-    final files = <String>{};
+    // Parse every instrument. The sáo is half of the whole download and the
+    // last musician of the story, so the app opens without waiting for it.
+    final first = <String>[], later = <String>[];
+    final texts = await Future.wait([
+      for (final id in InstrumentId.values)
+        _bundle.loadString('$_root/${id.name}.sfz'),
+    ]);
     for (final id in InstrumentId.values) {
-      final text = await _bundle.loadString('$_root/${id.name}.sfz');
+      final text = texts[id.index];
       assert(() {
         final missing = SfzInstrument.unsupported(text);
         if (missing.isNotEmpty) {
@@ -124,39 +129,47 @@ class WebVoiceSink implements VoiceSink, MascotVoice {
         return true;
       }());
       final inst = _inst[id] = SfzInstrument.parse(text);
-      for (final r in inst.regions) {
-        files.add('$_root/${r.sample}');
-      }
+      (id == InstrumentId.sao ? later : first).addAll({
+        for (final r in inst.regions) '$_root/${r.sample}',
+      });
     }
     var done = 0;
-    Object? lastError;
-    Future<void> fetch(String path) async {
-      try {
-        _buffers[path] = await _decode(path);
-      } catch (e) {
-        lastError = e;
-        debugPrint('[melobi] sample not loaded $path: $e');
-      }
-      _emit(LoadStage.loading, ++done / files.length);
-    }
-
-    // A few at a time, so a phone browser is not flooded.
-    final queue = files.toList();
-    await Future.wait([
-      for (var w = 0; w < 6; w++)
-        () async {
-          while (queue.isNotEmpty) {
-            await fetch(queue.removeLast());
-          }
-        }(),
-    ]);
+    await _fetchAll(
+      first,
+      () => _emit(LoadStage.loading, ++done / first.length),
+    );
     // One bad file costs one note; none at all means there is no sound.
-    if (_buffers.isEmpty) throw StateError('no samples loaded: $lastError');
+    if (_buffers.isEmpty) throw StateError('no samples loaded');
+    allLoaded = _fetchAll(later, () {});
     for (final id in InstrumentId.values) {
       setVolume(id, 100);
     }
     setMaster(100);
     _emit(LoadStage.ready, 1);
+  }
+
+  /// Completes when the samples left for the background are in too.
+  Future<void> allLoaded = Future.value();
+
+  /// Fetches and decodes [paths], twelve at a time, trying each one twice.
+  Future<void> _fetchAll(List<String> paths, void Function() onEach) async {
+    final queue = paths.reversed.toList();
+    Future<void> worker() async {
+      while (queue.isNotEmpty && _ctx != null) {
+        final path = queue.removeLast();
+        for (var attempt = 1; attempt <= 2; attempt++) {
+          try {
+            _buffers[path] = await _decode(path);
+            break;
+          } catch (e) {
+            debugPrint('[melobi] sample $path, attempt $attempt: $e');
+          }
+        }
+        onEach();
+      }
+    }
+
+    await Future.wait([for (var i = 0; i < 12; i++) worker()]);
   }
 
   Future<web.AudioBuffer> _decode(String path) async {
