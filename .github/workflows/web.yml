@@ -1,0 +1,73 @@
+# Builds the web version and publishes it to GitHub Pages (gh-pages branch)
+# every time the app changes on main.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - melobi-app/**
+      - Melobi/**
+      - .github/workflows/web.yml
+  pull_request:
+    paths:
+      - melobi-app/**
+      - Melobi/**
+      - .github/workflows/web.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write # push to gh-pages
+  pages: write # ask Pages to rebuild
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: melobi-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Prepare the instruments
+        run: python3 tool/prepare_instruments.py
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Compare the browser's sound with sfizz
+        run: flutter test --platform chrome test/web
+      - name: Build
+        # The repository name is the folder that GitHub Pages serves from.
+        run: >
+          flutter build web --release --no-web-resources-cdn
+          --base-href "/${{ github.event.repository.name }}/"
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # On top of the last version, so an older site can be restored.
+          git clone -q --depth 1 --branch gh-pages "$url" "$RUNNER_TEMP/site" ||
+            git init -q -b gh-pages "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "$GITHUB_WORKSPACE/melobi-app/build/web/." .
+          touch .nojekyll
+          git add -A
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Website from ${GITHUB_SHA::7}" || exit 0
+          git push -q "$url" gh-pages
+          # A push made by a workflow may not start the Pages build by itself.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true

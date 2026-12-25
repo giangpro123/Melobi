@@ -90,3 +90,12 @@ for s in 16 32 64 128 256 512 1024; do
   "$FF" -v error -y -i $B/icon_macos.png -vf "scale=$s:$s:flags=lanczos" "$MAC/app_icon_$s.png"
 done
 echo "Branding generated."
+
+# Web: browser tab, home-screen icons (maskable ones keep a safe zone).
+if [ -d web ]; then
+  onbg 64 0.86 0.2 1 web/favicon.png
+  for d in 192 512; do
+    onbg $d 0.80 0.2 1 web/icons/Icon-$d.png
+    onbg $d 0.62 0 1 web/icons/Icon-maskable-$d.png
+  done
+fi
