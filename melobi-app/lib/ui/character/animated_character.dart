@@ -146,7 +146,6 @@ class AnimatedCharacterState extends State<AnimatedCharacter>
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (reduced != _reduced) {
       _reduced = reduced;
-      _painter?.dispose();
       _painter = null;
     }
     _syncTicker();
@@ -172,7 +171,6 @@ class AnimatedCharacterState extends State<AnimatedCharacter>
     }
     if (oldWidget.id != widget.id || oldWidget.sprites != widget.sprites) {
       _sprites = null;
-      _painter?.dispose();
       _painter = null;
       _loadSprites();
     }
@@ -185,7 +183,6 @@ class AnimatedCharacterState extends State<AnimatedCharacter>
     _poseTimer2?.cancel();
     _ticker.dispose();
     _repaint.dispose();
-    _painter?.dispose();
     super.dispose();
   }
 
@@ -198,7 +195,6 @@ class AnimatedCharacterState extends State<AnimatedCharacter>
     final sprites = _sprites;
     if (sprites == null) return const SizedBox.shrink();
     if (_painter == null || _painter!.sprites != sprites || _painter!.warp == _reduced) {
-      _painter?.dispose();
       _painter = CharacterPainter(
         sprites: sprites,
         frameOf: _frame,

@@ -18,7 +18,6 @@ on:
 
 permissions:
   contents: write # push to gh-pages
-  pages: write # ask Pages to rebuild
 
 concurrency:
   group: website-${{ github.ref }}
@@ -69,5 +68,3 @@ jobs:
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -qm "Website from ${GITHUB_SHA::7}" || exit 0
           git push -q "$url" gh-pages
-          # A push made by a workflow may not start the Pages build by itself.
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
